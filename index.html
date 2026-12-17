@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>our memory island</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -245,6 +245,36 @@
   .stage.night .title-bar h1{ color:#fff3da !important; text-shadow:0 1px 6px rgba(0,0,0,.5); }
   .stage.night .title-bar p{ color:#cfd6f5; }
   .stage.night .hint{ background:rgba(20,24,50,.6); color:#dfe4ff; }
+
+  /* phones */
+  .stage{ height:100dvh; }
+  @media (max-width:600px), (max-height:500px){
+    .modal-back{ padding:0; align-items:flex-end; }
+    .modal{ max-width:100%; height:92dvh; border-radius:18px 18px 0 0; padding:18px 16px calc(24px + env(safe-area-inset-bottom)); overscroll-behavior:contain; }
+    .modal h2{ padding-right:40px; }
+    .modal .close{ top:8px; right:8px; width:40px; height:40px; }
+    .m-tab{ flex:1; }
+    .p-form label{ font-size:.8rem; margin-top:12px; }
+    .p-form input, .p-form textarea, .p-form select{ font-size:16px; min-height:44px; } /* 16px stops iPhone zooming in */
+    .p-form textarea{ font-size:1.2rem; }
+    .m-btn, .who button{ min-height:40px; }
+    #add.m-btn, #save.m-btn{ width:100%; }
+    .add-row #add.m-btn{ width:auto; }
+    .saved-note{ display:block; margin:8px 0 0; text-align:center; font-size:.85rem; }
+    .song{ gap:8px 10px; }
+    .song .info{ flex-basis:calc(100% - 60px); overflow-wrap:anywhere; }
+    .song .play{ margin-left:auto; }
+    .song .rm, .bucket-item .rm{ min-width:40px; min-height:40px; }
+    .checkbox{ width:26px; height:26px; }
+    .photo-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  }
+  @media (max-width:600px){
+    .title-bar{ top:calc(56px + env(safe-area-inset-top)); width:100%; }
+    .hint{ white-space:normal; width:max-content; max-width:calc(100% - 100px); left:12px; transform:none; text-align:center; }
+    .zoom-controls button{ width:40px; height:40px; }
+    .label .tag{ font-size:.9rem; padding:3px 10px; }
+    .label .sub, .label .pres{ font-size:.6rem; }
+  }
 </style>
 </head>
 <body>
@@ -258,7 +288,7 @@
   <button class="me-pill" id="mePill">you: Jian ⇄</button>
   <button class="snd-btn" id="sndBtn">🔊</button>
   <button class="snd-btn day-btn" id="dayBtn" title="sky: auto / day / sunset / night">🔄</button>
-  <div class="hint">drag to spin · hover or tap an island to call the train</div>
+  <div class="hint">drag to spin · tap an island to call the train</div>
   <div class="zoom-controls">
     <button id="zoomIn">+</button>
     <button id="zoomOut">−</button>
@@ -544,9 +574,18 @@ updateCamera();
   renderer.setSize(stageEl.clientWidth, stageEl.clientHeight);
   stageEl.insertBefore(renderer.domElement, stageEl.firstChild);
 
+  let wasTall = false;
   function fitCamera(){
     const aspect = stageEl.clientWidth / stageEl.clientHeight;
-    const half = Math.max(4.7, 7.2 / aspect); // full-screen framing with room for the larger islands
+    // upright phone: turn the view so the islands run top to bottom and appear bigger
+    const tall = aspect < 0.8;
+    if(tall !== wasTall){
+      wasTall = tall;
+      yaw = tall ? 1.1 : Math.atan2(4, 9);
+      pitch = tall ? 0.7 : Math.atan2(4.8, Math.hypot(4, 9));
+      updateCamera();
+    }
+    const half = Math.max(4.7, (tall ? 4.4 : 7.2) / aspect);
     camera.left = -half*aspect; camera.right = half*aspect;
     camera.top = half; camera.bottom = -half;
     camera.updateProjectionMatrix();
