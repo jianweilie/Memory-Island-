@@ -275,6 +275,15 @@
     .label .tag{ font-size:.9rem; padding:3px 10px; }
     .label .sub, .label .pres{ font-size:.6rem; }
   }
+
+  /* now playing: lives outside the pop-up so music carries on */
+  .now{ position:fixed; left:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:260; width:min(300px, calc(100vw - 76px));
+    background:var(--panel); border:1px solid var(--panel-line); border-radius:12px; padding:8px; box-shadow:0 8px 24px rgba(0,0,0,.4); color:var(--ink); }
+  .now[hidden]{ display:none; }
+  .now-bar{ display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .now-bar span{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:700; font-size:.8rem; }
+  .now iframe{ display:block; width:100%; border:0; border-radius:8px; }
+  body.playing .modal{ padding-bottom:260px; }
 </style>
 </head>
 <body>
@@ -301,6 +310,11 @@
     <button class="m-btn" data-n="Jian">Jian</button>
     <button class="m-btn" data-n="Tepan">Tepan</button>
   </div>
+</div>
+
+<div class="now" id="now" hidden>
+  <div class="now-bar"><span id="nowTitle"></span><button class="m-btn" id="nowStop">■ stop</button></div>
+  <div id="nowBox"></div>
 </div>
 
 <div class="modal-back" id="modalBack">
@@ -1631,9 +1645,30 @@ function toEmbed(u){
       fn();
     });
   }
-  function closeModal(){
-    modal.querySelectorAll('.player').forEach(p => { p.innerHTML = ''; });
+  let playingId = null;
+  const songId = s => JSON.stringify([s.title, s.link, s.at, s.by]);
+  function markPlaying(){
+    modal.querySelectorAll('.play').forEach(b => { b.textContent = b.dataset.id === playingId ? '■ stop' : '▶ play'; });
+  }
+  function stopSong(){
+    playingId = null;
+    document.getElementById('nowBox').innerHTML = '';
+    document.getElementById('now').hidden = true;
+    document.body.classList.remove('playing');
     Sound.duck(false);
+    markPlaying();
+  }
+  function playSong(song, em){
+    playingId = songId(song);
+    document.getElementById('nowTitle').textContent = song.title;
+    document.getElementById('nowBox').innerHTML = `<iframe src="${escapeHtml(em.src)}" height="${Math.min(em.h, 170)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+    document.getElementById('now').hidden = false;
+    document.body.classList.add('playing');
+    Sound.duck(true);
+    markPlaying();
+  }
+  document.getElementById('nowStop').addEventListener('click', stopSong);
+  function closeModal(){
     modalBack.classList.remove('show');
     Sound.sfx('close');
   }
@@ -1923,24 +1958,21 @@ function toEmbed(u){
           </div>
           ${href ? `<button class="m-btn play" data-i="${i}">▶ play</button>` : ''}
           <button class="rm" data-i="${i}">✕</button>
-          <div class="player"></div>
         </div>`;
       }).join('');
       listEl.querySelectorAll('.play').forEach(b => b.addEventListener('click', () => {
         const song = songs[Number(b.dataset.i)];
-        const box = b.closest('.song').querySelector('.player');
-        if(box.innerHTML){                                   // already playing → stop
-          box.innerHTML = ''; b.textContent = '▶ play';
-          if(!listEl.querySelector('.player iframe')) Sound.duck(false);
-          return;
-        }
+        if(songId(song) === playingId){ stopSong(); return; }
         const em = toEmbed(song.link);
         if(!em){ window.open(safeLink(song.link), '_blank', 'noopener'); return; }
-        listEl.querySelectorAll('.player').forEach(p => { p.innerHTML = ''; });   // one song at a time
-        listEl.querySelectorAll('.play').forEach(x => { x.textContent = '▶ play'; });
-        box.innerHTML = `<iframe src="${escapeHtml(em.src)}" width="100%" height="${em.h}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen loading="lazy"></iframe>`;
-        b.textContent = '■ stop';
-        Sound.duck(true);
+        playSong(song, em);
+      }));
+      listEl.querySelectorAll('.play').forEach(b => { b.dataset.id = songId(songs[Number(b.dataset.i)]); });
+      markPlaying();
+      listEl.querySelectorAll('.rm').forEach(b => armDelete(b, async () => {
+        const i = Number(b.dataset.i);
+        if(songId(songs[i]) === playingId) stopSong();
+        songs.splice(i, 1); render(); applyCups(songs); await saveShared(KEY, songs);
       }));
     }
     render();
