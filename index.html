@@ -1588,6 +1588,10 @@ function toEmbed(u){
       if(m)    return { src:'https://www.youtube.com/embed/' + m[1] + '?autoplay=1', h:220 };
       if(list) return { src:'https://www.youtube.com/embed/videoseries?list=' + list + '&autoplay=1', h:220 };
     }
+    if(h === 'archive.org'){
+      const m = x.pathname.match(/^\/(?:details|embed|download)\/(.+?)\/?$/);
+      if(m) return { src:'https://archive.org/embed/' + m[1] + '?playlist=1&autoplay=1', h:170 };
+    }
     if(h === 'open.spotify.com'){
       const m = x.pathname.match(/\/(track|album|playlist|episode)\/(\w+)/);
       if(m) return { src:'https://open.spotify.com/embed/' + m[1] + '/' + m[2], h:152 };
@@ -1985,7 +1989,7 @@ function toEmbed(u){
       const why = modal.querySelector('#why').value.trim();
       if(!title && !link){ status.textContent = 'add a song name or a link'; return; }
       if(link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
-      if(!title) title = /youtu\.?be/i.test(link) ? 'a song from YouTube' : /spotify/i.test(link) ? 'a song from Spotify' : 'a song for you';
+      if(!title) title = /youtu\.?be/i.test(link) ? 'a song from YouTube' : /spotify/i.test(link) ? 'a song from Spotify' : /archive\.org/i.test(link) ? 'a song from the Internet Archive' : 'a song for you';
       songs.unshift({ title, artist, drink, link, why, by:me, at:isoToday() });
       const ok = await saveShared(KEY, songs);
       if(!ok){ songs.shift(); status.textContent = "couldn't save — try again"; return; }
