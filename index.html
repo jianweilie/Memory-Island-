@@ -1838,7 +1838,7 @@ function toEmbed(u){
       <div class="m-panel" data-p="add">
         <div class="p-form">
           ${whoPicker()}
-          <label>song title</label>
+          <label>song title (optional if you add a link)</label>
           <input type="text" id="ttl" placeholder="song name">
           <label>artist (optional)</label>
           <input type="text" id="art" placeholder="who sings it?">
@@ -1907,13 +1907,14 @@ function toEmbed(u){
     render();
 
     modal.querySelector('#add').addEventListener('click', async () => {
-      const title = modal.querySelector('#ttl').value.trim();
+      let title = modal.querySelector('#ttl').value.trim();
       const artist = modal.querySelector('#art').value.trim();
       const drink = drinkOf(modal.querySelector('#drk').value).k;
       let link = modal.querySelector('#lnk').value.trim();
       const why = modal.querySelector('#why').value.trim();
-      if(!title){ status.textContent = 'what is the song called?'; return; }
+      if(!title && !link){ status.textContent = 'add a song name or a link'; return; }
       if(link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
+      if(!title) title = /youtu\.?be/i.test(link) ? 'a song from YouTube' : /spotify/i.test(link) ? 'a song from Spotify' : 'a song for you';
       songs.unshift({ title, artist, drink, link, why, by:me, at:isoToday() });
       const ok = await saveShared(KEY, songs);
       if(!ok){ songs.shift(); status.textContent = "couldn't save — try again"; return; }
