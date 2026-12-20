@@ -555,13 +555,13 @@ function duck(on){
     { id:'photos',    type:'photos',    tag:'Station 1', title:'Our Photos',      x:-5.3, y: 0.4, z: 0.4, color:0xeab3c2, phase:0.0, size:1.22 },
     { id:'bucket',    type:'bucket',   tag:'Station 2', title:'Our Bucket List', x:-1.8, y:-0.5, z:-1.4, color:0xa7c7e7, phase:1.6, size:1.05 },
     { id:'songs',     type:'songs',    tag:'Station 3', title:'Our Songs Café',  x: 1.8, y: 0.6, z: 1.2, color:0xe9c9a8, phase:3.2, size:1.42 },
-    { id:'countdown', type:'countdown',tag:'Station 4', title:'Countdown',       x: 5.3, y:-0.3, z:-1.0, color:0x9bbf8a, phase:4.8, size:1.16 },
+    { id:'countdown', type:'countdown',tag:'Station 4', title:'Countdown',       x: 5.3, y:-0.3, z:-1.0, color:0x9bbf8a, phase:4.8, size:1.45 },
   ];
 
   // islands that use their own Blender model instead of the default floating island
   // (station id -> .glb file sitting next to this html)
 const CUSTOM_ISLANDS = { photos: 'carnival_island.glb', countdown: 'mail.glb' };
-  const CUSTOM_ROT = 0;   // spin the custom island if its front faces the wrong way (try Math.PI)
+  const CUSTOM_ROT = { countdown: -Math.PI/2 + 0.5 };   // per-island spin so the front faces the camera (others default to 0)
   // islands whose props are built by hand in code (no generic signpost / tree / prop)
   const HAND_BUILT = { songs: true };
 
@@ -599,7 +599,7 @@ updateCamera();
       pitch = tall ? 0.7 : Math.atan2(4.8, Math.hypot(4, 9));
       updateCamera();
     }
-    const half = Math.max(4.7, (tall ? 4.4 : 7.2) / aspect);
+    const half = Math.max(4.7, (tall ? 5.3 : 7.5) / aspect);
     camera.left = -half*aspect; camera.right = half*aspect;
     camera.top = half; camera.bottom = -half;
     camera.updateProjectionMatrix();
@@ -785,7 +785,7 @@ updateCamera();
 
     const pivot = new THREE.Group();
     pivot.add(model);
-    pivot.rotation.y = CUSTOM_ROT;
+    pivot.rotation.y = CUSTOM_ROT[stationId] || 0;
     pivot.position.y = ISLAND_TOP_Y;
     g.group.add(pivot);
 
