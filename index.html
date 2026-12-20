@@ -1252,7 +1252,7 @@ const s = new THREE.Mesh(new THREE.CircleGeometry(0.03,6), new THREE.MeshBasicMa
     el.addEventListener('mouseenter', () => goToStation(st.id, false));
     el.addEventListener('click', () => goToStation(st.id, true));
     labelLayer.appendChild(el);
-    labelEls[st.id] = { el, pres: el.querySelector('.pres'), localPos:new THREE.Vector3(0, ISLAND_TOP_Y + 0.72, -0.1) };
+    labelEls[st.id] = { el, pres: el.querySelector('.pres'), localPos:new THREE.Vector3(0, ISLAND_TOP_Y + 0.55, 1.0) };
   });
   function updateLabels(){
     const rect = stageEl.getBoundingClientRect();
@@ -1517,9 +1517,9 @@ dom.addEventListener('wheel', e => {
     // ---- day / night ----
     // ---- day / night ----
     const K = [
-      { top:col(0xc3d8ec), bot:col(0xfbe8e4), amb:1.0,  sun:col(0xfff3e0), si:.45, night:0,   warm:0 },
-      { top:col(0xbcb1d9), bot:col(0xf9d5c2), amb:.95,  sun:col(0xffd2a8), si:.5,  night:.15, warm:1 },
-      { top:col(0x2a3460), bot:col(0x6a6aa0), amb:.6,   sun:col(0xb4bff5), si:.3,  night:1,   warm:0 }
+      { top:col(0xc9dcee), bot:col(0xfdebe3), amb:1.0,  sun:col(0xfff3e0), si:.45, night:0,   warm:.15 },
+      { top:col(0xc4b5dc), bot:col(0xfad6c4), amb:.95,  sun:col(0xffd2a8), si:.5,  night:.1,  warm:1 },
+      { top:col(0x3d3768), bot:col(0xa87aa0), amb:.8,   sun:col(0xffcf9e), si:.35, night:1,   warm:.55 }
     ];
     const MODES = ['auto','day','sunset','night'], ICON = { auto:'🔄', day:'☀️', sunset:'🌅', night:'🌙' };
     let mode = 'auto', c = 0, lastC = -1; const api = { night:0 };
