@@ -1300,8 +1300,8 @@ const s = new THREE.Mesh(new THREE.CircleGeometry(0.03,6), new THREE.MeshBasicMa
     labelLayer.appendChild(el);
     labelEls[st.id] = { el, pres: el.querySelector('.pres'), localPos:new THREE.Vector3(0, ISLAND_TOP_Y + 0.55, 3.0) };
   });
-  const LABEL_R = 0.92;   // 1 = tepat di tepi depan pulau, makin kecil = makin ke dalam
-  const LABEL_Y = -0.12;  // di bawah permukaan pulau (negatif = lebih turun)
+  const LABEL_R = 0.0;    // di tengah pulau
+  const LABEL_Y = 1.7;    // tinggi di atas wahana
   function updateLabels(){
     const rect = stageEl.getBoundingClientRect();
     camera.updateMatrixWorld(true);
