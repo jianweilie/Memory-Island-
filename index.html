@@ -61,7 +61,7 @@
     opacity:0; transition:opacity .5s ease, transform .2s ease;
   }
   .stage.loaded .label{ opacity:1; }
-  .label:hover{ transform:translate(-50%,-105%) scale(1.06); }
+  .label:hover{ transform:translate(-50%,4px) scale(1.06); }
   .label .tag{
     font-family:'Caveat',cursive; font-weight:700; font-size:.78rem;
     background:#fffaf0; color:var(--ink); padding:1px 7px; border-radius:8px;
@@ -415,7 +415,15 @@
         nextNote += 0.7;
       }
     }
+    let bgm = null;
     function startMusic(){
+      musicLevel.gain.setTargetAtTime(0.6, ctx.currentTime, 1.8);
+      bgm = new Audio('music.mp3?v=2');
+      bgm.loop = true;
+      ctx.createMediaElementSource(bgm).connect(musicLevel);
+      bgm.play().catch(e => console.warn('music failed', e));
+    }
+    function startMusicOld(){
       musicLevel.gain.setTargetAtTime(0.6, ctx.currentTime, 1.8);
       nextChord = nextNote = ctx.currentTime + 0.3;
       schedule(); setInterval(schedule, 400);
@@ -1292,8 +1300,8 @@ const s = new THREE.Mesh(new THREE.CircleGeometry(0.03,6), new THREE.MeshBasicMa
     labelLayer.appendChild(el);
     labelEls[st.id] = { el, pres: el.querySelector('.pres'), localPos:new THREE.Vector3(0, ISLAND_TOP_Y + 0.55, 3.0) };
   });
-  const LABEL_R = 1.7;    // makin besar = makin ke depan (maks sekitar 2.3)
-  const LABEL_Y = 0.5;    // tinggi sign dari permukaan pulau
+  const LABEL_R = 0.92;   // 1 = tepat di tepi depan pulau, makin kecil = makin ke dalam
+  const LABEL_Y = -0.12;  // di bawah permukaan pulau (negatif = lebih turun)
   function updateLabels(){
     const rect = stageEl.getBoundingClientRect();
     camera.updateMatrixWorld(true);
@@ -1301,7 +1309,8 @@ const s = new THREE.Mesh(new THREE.CircleGeometry(0.03,6), new THREE.MeshBasicMa
     const fx = Math.sin(yaw), fz = Math.cos(yaw);   // arah ke kamera
     islandGroups.forEach(g => {
       const d = labelEls[g.id];
-      d.localPos.set(fx * LABEL_R, ISLAND_TOP_Y + LABEL_Y, fz * LABEL_R);
+      const half = 1.2 * (STATIONS.find(s => s.id === g.id).size || 2);   // setengah lebar pulau
+      d.localPos.set(fx * half * LABEL_R, ISLAND_TOP_Y + LABEL_Y, fz * half * LABEL_R);
       const v = d.localPos.clone().applyMatrix4(g.group.matrixWorld).project(camera);
       d.el.style.left = Math.round((v.x*0.5+0.5)*rect.width) + 'px';
       d.el.style.top  = Math.round((-v.y*0.5+0.5)*rect.height) + 'px';
