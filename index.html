@@ -1515,11 +1515,11 @@ dom.addEventListener('wheel', e => {
     const moonS = new THREE.Sprite(new THREE.SpriteMaterial({ map:puffTex, color:0xfff6d8, transparent:true, depthWrite:false })); moonS.scale.set(1.5,1.5,1); moonS.position.set(-5.6,3.7,-7); worldGroup.add(moonS);
 
     // ---- day / night ----
-    const K = [
-      { top:col(0xaecbe8), bot:col(0xf6dfe6), amb:1.0,  sun:col(0xfff3e0), si:.5,  night:0,  warm:0 },
-      { top:col(0x6d7fc0), bot:col(0xffb48a), amb:.85,  sun:col(0xffa86a), si:.65, night:.2, warm:1 },
-      { top:col(0x0f1634), bot:col(0x3b3f80), amb:.42,  sun:col(0x8a9cff), si:.3,  night:1,  warm:0 }
-    ];
+const K = [
+  { top:col(0xc3d8ec), bot:col(0xfbe8e4), amb:1.0,  sun:col(0xfff3e0), si:.45, night:0,  warm:0 },
+  { top:col(0xbcb1d9), bot:col(0xf9d5c2), amb:.95, sun:col(0xffd2a8), si:.5,  night:.15, warm:1 },
+  { top:col(0x2a3460), bot:col(0x6a6aa0), amb:.6,  sun:col(0xb4bff5), si:.3,  night:1,  warm:0 }
+];
     const MODES = ['auto','day','sunset','night'], ICON = { auto:'🔄', day:'☀️', sunset:'🌅', night:'🌙' };
     let mode = 'auto', c = 0, lastC = -1; const api = { night:0 };
     const tA = col(0), tB = col(0), WHITE = col(0xffffff);
@@ -1536,13 +1536,14 @@ dom.addEventListener('wheel', e => {
       const A = K[i], B = K[j];
       root.style.setProperty('--sky-top', '#' + tA.copy(A.top).lerp(B.top,f).getHexString());
       root.style.setProperty('--sky-bottom', '#' + tA.copy(A.bot).lerp(B.bot,f).getHexString());
-      ambient.intensity = mix(A.amb,B.amb,f); sun.intensity = mix(A.si,B.si,f); sun.color.copy(A.sun).lerp(B.sun,f);
-      const n = mix(A.night,B.night,f), warm = mix(A.warm,B.warm,f); api.night = n;
+ambient.intensity = mix(A.amb,B.amb,f); sun.intensity = mix(A.si,B.si,f); sun.color.copy(A.sun).lerp(B.sun,f);
+ambient.color.set(0xffffff).lerp(tB.set(0xffe4cf), warm*.55);
+const n = mix(A.night,B.night,f), warm = mix(A.warm,B.warm,f); api.night = n;
       stageEl.classList.toggle('night', n > .55);
       glows.forEach(g => g.m.material.opacity = n * g.max * .5);
       wins.forEach(w => w.material.color.set(0xcfe3f0).lerp(tB.set(0xffd36b), Math.min(1, n*1.6)));
       cloudGroup.children.forEach(cl => cl.children.forEach(sp => sp.material.color.copy(WHITE).lerp(tB.set(0xffc9b0), warm*.5).lerp(tB.set(0x4a5290), n*.75)));
-      sunS.material.opacity = (1-n)*.85; moonS.material.opacity = n; sunS.material.color.set(0xfff2b0).lerp(tB.set(0xff9a5a), warm);
+      sunS.material.opacity = (1-n)*.55; moonS.material.opacity = n*.8; sunS.material.color.set(0xfff2c8).lerp(tB.set(0xffc9a0), warm);
     }
 
     // ---- per-frame ----
