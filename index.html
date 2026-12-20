@@ -620,7 +620,17 @@ updateCamera();
   const worldGroup = new THREE.Group();
   scene.add(worldGroup);
 
-  const M = c => new THREE.MeshLambertMaterial({ color:c });
+  // ---- pastel filter: semua warna dilembutkan + sedikit krem hangat ----
+  const PASTEL_SAT   = 0.55;   // makin kecil = makin kalem / tidak neon
+  const PASTEL_LIGHT = 0.20;   // makin besar = makin terang / susu
+  const PASTEL_WARM  = 0.10;   // makin besar = makin krem hangat
+  const _hsl = {}, _cream = new THREE.Color(0xfff0dc);
+  function pastel(color){
+    color.getHSL(_hsl);
+    color.setHSL(_hsl.h, _hsl.s * PASTEL_SAT, _hsl.l + (1 - _hsl.l) * PASTEL_LIGHT);
+    return color.lerp(_cream, PASTEL_WARM);
+  }
+  const M = c => new THREE.MeshLambertMaterial({ color: pastel(new THREE.Color(c)) });
 
   // frees geometry/materials/textures of everything in a group, then empties it
   function clearGroup(g){
@@ -763,7 +773,7 @@ updateCamera();
       const out = list.map(m => {
         if(m.map) m.map.encoding = THREE.LinearEncoding;
         return new THREE.MeshLambertMaterial({
-          color: m.color ? m.color.clone().convertLinearToSRGB() : 0xffffff,
+          color: m.color ? pastel(m.color.clone().convertLinearToSRGB()) : 0xffffff,
           map: m.map || null,
           vertexColors: m.vertexColors,
           side: m.side,
@@ -862,6 +872,7 @@ updateCamera();
   // a curve through the front of every island. rebuilt every frame from the islands' current
   // (bobbing) positions, so the rail floats along with them.
   const RAIL_Y = ISLAND_TOP_Y + 0.05;
+  const RAIL_LIFT = [0, 0.15, 0];   // angkat rail per station: [station 1, station 2, station 3]
   const trackPts = STATIONS.map(() => new THREE.Vector3());
   const curve = new THREE.CatmullRomCurve3(trackPts, false, 'centripetal');
   const N_SLEEP = 72, N_RAIL = 150;
@@ -880,7 +891,7 @@ updateCamera();
       const railOffset = TRACK_Z * (st.size || 1);
       trackPts[i].set(
         g.group.position.x,
-        g.group.position.y + RAIL_Y,
+        g.group.position.y + RAIL_Y + RAIL_LIFT[i],
         g.group.position.z + railOffset
       );
     });
