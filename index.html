@@ -1252,7 +1252,7 @@ const s = new THREE.Mesh(new THREE.CircleGeometry(0.03,6), new THREE.MeshBasicMa
     el.addEventListener('mouseenter', () => goToStation(st.id, false));
     el.addEventListener('click', () => goToStation(st.id, true));
     labelLayer.appendChild(el);
-    labelEls[st.id] = { el, pres: el.querySelector('.pres'), localPos:new THREE.Vector3(0, ISLAND_TOP_Y + 0.55, 1.0) };
+    labelEls[st.id] = { el, pres: el.querySelector('.pres'), localPos:new THREE.Vector3(0, ISLAND_TOP_Y + 0.55, 3.0) };
   });
   function updateLabels(){
     const rect = stageEl.getBoundingClientRect();
