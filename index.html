@@ -554,20 +554,20 @@ function duck(on){
     // The islands are intentionally different sizes for a more natural "memory world" layout.
     { id:'photos',    type:'photos',    tag:'Station 1', title:'Our Photos',      x:-5.3, y: 0.4, z: 0.4, color:0xeab3c2, phase:0.0, size:1.45 },
     { id:'bucket',    type:'bucket',   tag:'Station 2', title:'Our Bucket List', x:-1.8, y:-0.5, z:-1.4, color:0xa7c7e7, phase:1.6, size:1.05 },
-    { id:'songs',     type:'songs',    tag:'Station 3', title:'Our Songs Café',  x: 1.8, y: 0.6, z: 1.2, color:0xe9c9a8, phase:3.2, size:1.42 },
+    { id:'songs',     type:'songs',    tag:'Station 3', title:'Our Songs Café',  x: 1.8, y: 0.6, z: 1.2, color:0xe9c9a8, phase:3.2, size:1.45 },
     { id:'countdown', type:'countdown',tag:'Station 4', title:'Countdown',       x: 5.3, y:-0.3, z:-1.0, color:0x9bbf8a, phase:4.8, size:1.45 },
   ];
 
   // islands that use their own Blender model instead of the default floating island
   // (station id -> .glb file sitting next to this html)
-const CUSTOM_ISLANDS = { photos: 'carnival_island.glb', countdown: 'mail.glb' };
+const CUSTOM_ISLANDS = { photos: 'carnival_island.glb', countdown: 'mail.glb', songs: 'cafe_stall.glb' };
   const CUSTOM_ROT = { countdown: -Math.PI/2 + 0.5 };   // per-island spin so the front faces the camera (others default to 0)
   // islands whose props are built by hand in code (no generic signpost / tree / prop)
   const HAND_BUILT = { songs: true };
   // models whose origin sits at their base: re-centre them so the top surface lands on the island spot
-  const ANCHOR_TO_TOP = { photos: true };
+  const ANCHOR_TO_TOP = { photos: true, countdown: true, songs: true };
   const AUTO_FACE = { photos: true };   // spin the island so its props (rides) end up facing the camera
-  const SLAB_SHRINK = { photos: 0.6 };   // the carnival slab is much wider than its rides: shrink the slab only
+  const SLAB_SHRINK = {};   // e.g. { photos: 0.6 } shrinks a too-wide flat slab (only for the old pink-slab model)   // the carnival slab is much wider than its rides: shrink the slab only
 
   // ================= THREE.JS =================
   const scene = new THREE.Scene();
@@ -790,7 +790,13 @@ updateCamera();
         if(Math.max(d.x, d.z) > 9){ o.scale.x *= SLAB_SHRINK[stationId]; o.scale.z *= SLAB_SHRINK[stationId]; } });
     }
     // auto-fit the footprint; model origin = centre of the island's top surface
-    const size = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
+    // size by the island's GROUND (its widest mesh), so every custom island with the same `size`
+    // has the same top surface as the mail island, whatever props stick out
+    model.updateMatrixWorld(true);
+    let size = new THREE.Vector3(), groundArea = 0;
+    model.traverse(o => { if(!o.isMesh) return;
+      const d = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
+      if(d.x * d.z > groundArea){ groundArea = d.x * d.z; size = d; } });
     let faceRot = 0;
     const sc = (FOOTPRINT * (st.size || 1)) / Math.max(size.x, size.z);
     model.scale.setScalar(sc);
@@ -1142,6 +1148,7 @@ updateCamera();
   const CAFE_X0 = -0.42, CAFE_DX = 0.065, CAFE_Z = -0.5, CAFE_Y = ISLAND_TOP_Y + 0.17;   // cups line up along the counter
   const cupGroup = new THREE.Group();
   gOf('songs').add(cupGroup);
+  cupGroup.visible = !CUSTOM_ISLANDS.songs;   // the cups were placed on the old hand-built stall; hide them on a custom café island
   const BF_COLORS = [0xf4a6c0, 0xf6e27a, 0xa7c7e7, 0xc7a6e8, 0xffb88a, 0x9bd8b0];  // also used by the home-island butterflies
   const cups = [];
   let cupSig = '';
