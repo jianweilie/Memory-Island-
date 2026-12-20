@@ -552,7 +552,7 @@ function duck(on){
   const STATIONS = [
     // size controls how large each floating island appears.
     // The islands are intentionally different sizes for a more natural "memory world" layout.
-    { id:'photos',    type:'photos',    tag:'Station 1', title:'Our Photos',      x:-5.3, y: 0.4, z: 0.4, color:0xeab3c2, phase:0.0, size:1.22 },
+    { id:'photos',    type:'photos',    tag:'Station 1', title:'Our Photos',      x:-5.3, y: 0.4, z: 0.4, color:0xeab3c2, phase:0.0, size:1.45 },
     { id:'bucket',    type:'bucket',   tag:'Station 2', title:'Our Bucket List', x:-1.8, y:-0.5, z:-1.4, color:0xa7c7e7, phase:1.6, size:1.05 },
     { id:'songs',     type:'songs',    tag:'Station 3', title:'Our Songs Café',  x: 1.8, y: 0.6, z: 1.2, color:0xe9c9a8, phase:3.2, size:1.42 },
     { id:'countdown', type:'countdown',tag:'Station 4', title:'Countdown',       x: 5.3, y:-0.3, z:-1.0, color:0x9bbf8a, phase:4.8, size:1.45 },
@@ -566,6 +566,7 @@ const CUSTOM_ISLANDS = { photos: 'carnival_island.glb', countdown: 'mail.glb' };
   const HAND_BUILT = { songs: true };
   // models whose origin sits at their base: re-centre them so the top surface lands on the island spot
   const ANCHOR_TO_TOP = { photos: true };
+  const AUTO_FACE = { photos: true };   // spin the island so its props (rides) end up facing the camera
   const SLAB_SHRINK = { photos: 0.6 };   // the carnival slab is much wider than its rides: shrink the slab only
 
   // ================= THREE.JS =================
@@ -790,6 +791,7 @@ updateCamera();
     }
     // auto-fit the footprint; model origin = centre of the island's top surface
     const size = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
+    let faceRot = 0;
     const sc = (FOOTPRINT * (st.size || 1)) / Math.max(size.x, size.z);
     model.scale.setScalar(sc);
     if(ANCHOR_TO_TOP[stationId]){
@@ -802,12 +804,24 @@ updateCamera();
       if(best){
         const c = best.getCenter(new THREE.Vector3());
         model.position.set(-c.x, -best.max.y, -c.z);   // already in scaled units
+        if(AUTO_FACE[stationId]){
+          let wx = 0, wz = 0, w = 0;
+          model.traverse(o => { if(!o.isMesh) return;
+            const b = new THREE.Box3().setFromObject(o);
+            if(b === best || b.min.y < best.max.y - 0.05) return;          // skip the ground itself
+            const d = b.getSize(new THREE.Vector3()), m = b.getCenter(new THREE.Vector3()), vol = d.x * d.y * d.z;
+            wx += (m.x - c.x) * vol; wz += (m.z - c.z) * vol; w += vol; });
+          if(w > 0 && Math.hypot(wx, wz) / w > 0.02){
+            const CAM_YAW = Math.atan2(4, 9);                              // the direction the camera looks from
+            faceRot = CAM_YAW - Math.atan2(wx, wz);
+          }
+        }
       }
     }
 
     const pivot = new THREE.Group();
     pivot.add(model);
-    pivot.rotation.y = CUSTOM_ROT[stationId] || 0;
+    pivot.rotation.y = (CUSTOM_ROT[stationId] || 0) + faceRot;
     pivot.position.y = ISLAND_TOP_Y;
     g.group.add(pivot);
 
