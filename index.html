@@ -57,11 +57,11 @@
   .label{
     position:absolute; z-index:15; transform:translate(-50%,-100%);
     display:flex; flex-direction:column; align-items:center; gap:2px;
-    cursor:pointer; pointer-events:auto;
+    cursor:pointer; pointer-events:auto; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
     opacity:0; transition:opacity .5s ease, transform .2s ease;
   }
   .stage.loaded .label{ opacity:1; }
-  .label:hover{ transform:translate(-50%,4px) scale(1.06); }
+  .label:hover{ transform:translate(-50%,8px) scale(1.06); }
   .label .tag{
     font-family:'Caveat',cursive; font-weight:700; font-size:.78rem;
     background:#fffaf0; color:var(--ink); padding:1px 7px; border-radius:8px;
@@ -1348,6 +1348,7 @@ dom.addEventListener('wheel', e => {
   // gentle cursor sway: the whole island world leans slightly toward the pointer (no drag needed)
   const camSway = { tx:0, ty:0, x:0, y:0 };
   stageEl.addEventListener('mousemove', e => {
+    if(e.target.closest && e.target.closest('.label')) return;   // jangan goyang saat kursor di label
     const r = stageEl.getBoundingClientRect();
     camSway.tx = ((e.clientX - r.left) / r.width) * 2 - 1;
     camSway.ty = ((e.clientY - r.top) / r.height) * 2 - 1;
