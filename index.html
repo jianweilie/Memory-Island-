@@ -550,18 +550,16 @@ function duck(on){
   // each station = its own floating island. x/y/z = resting position, phase = hover offset
   // (the train visits them in this order, so keep them left-to-right)
   const STATIONS = [
-    // size controls how large each floating island appears.
-    // The islands are intentionally different sizes for a more natural "memory world" layout.
-    { id:'photos',    type:'photos',    tag:'Station 1', title:'Our Photos',      x:-6.0, y: 0.4, z: 0.4, color:0xeab3c2, phase:0.0, size:1.7 },
-    { id:'bucket',    type:'bucket',   tag:'Station 2', title:'Our Bucket List', x:-2.0, y:-0.5, z:-1.4, color:0xa7c7e7, phase:1.6, size:1.7 },
-    { id:'songs',     type:'songs',    tag:'Station 3', title:'Our Songs Café',  x: 2.0, y: 0.6, z: 1.2, color:0xe9c9a8, phase:3.2, size:1.7 },
-    { id:'countdown', type:'countdown',tag:'Station 4', title:'Countdown',       x: 6.0, y:-0.3, z:-1.0, color:0x9bbf8a, phase:4.8, size:1.7 },
+    // Our Photos and Our Bucket List share the carnival island (a switch at the top of its pop-up).
+    { id:'photos',    type:'photos',    tag:'Station 1', title:'Our Photos',      x:-5.0, y: 0.4, z: 0.4, color:0xeab3c2, phase:0.0, size:2.0 },
+    { id:'songs',     type:'songs',     tag:'Station 2', title:'Our Songs Café',  x: 0.0, y: 0.6, z: 1.2, color:0xe9c9a8, phase:3.2, size:2.0 },
+    { id:'countdown', type:'countdown', tag:'Station 3', title:'Countdown',       x: 5.0, y:-0.3, z:-1.0, color:0x9bbf8a, phase:4.8, size:2.0 },
   ];
 
   // islands that use their own Blender model instead of the default floating island
   // (station id -> .glb file sitting next to this html)
 const CUSTOM_ISLANDS = { photos: 'carnival_island.glb', countdown: 'mail.glb', songs: 'cafe_stall.glb' };
-  const CUSTOM_ROT = { photos: 0.42, songs: 0.42, countdown: -Math.PI/2 + 0.5 };   // per-island spin so the front faces the camera (others default to 0)
+  const CUSTOM_ROT = { photos: -Math.PI/2 + 0.5, songs: -Math.PI/2 + 0.5, countdown: -Math.PI/2 + 0.5 };   // per-island spin so the front faces the camera (others default to 0)
   // islands whose props are built by hand in code (no generic signpost / tree / prop)
   const HAND_BUILT = { songs: true };
   // models whose origin sits at their base: re-centre them so the top surface lands on the island spot
@@ -1092,7 +1090,7 @@ updateCamera();
 
   // ---- bucket island: a ring of little lanterns, lit = done ----
   const lanternGroup = new THREE.Group();
-  gOf('bucket').add(lanternGroup);
+  gOf('photos').add(lanternGroup);   // bucket-list lanterns line the front edge of the carnival island
   let lanternSig = '';
   function applyLanterns(items){
     items = items || [];
@@ -1104,9 +1102,9 @@ updateCamera();
     clearGroup(lanternGroup);
     const lit = Math.min(doneAll, total);
     for(let i = 0; i < total; i++){
-      const th = (195 + i * (150 / 7)) * Math.PI / 180;
+      const th = (25 + i * (130 / 7)) * Math.PI / 180;
       const lg = new THREE.Group();
-      lg.position.set(0.92 * Math.cos(th), ISLAND_TOP_Y, 0.92 * Math.sin(th));
+      lg.position.set(1.7 * Math.cos(th), ISLAND_TOP_Y, 1.55 * Math.sin(th));
       const pole = new THREE.Mesh(new THREE.BoxGeometry(0.025,0.3,0.025), M(0x6b5644)); pole.position.y = 0.15;
       const isLit = i < lit;
       const lampMat = isLit ? new THREE.MeshBasicMaterial({ color:0xffe08a }) : M(0x9a9285);
@@ -1722,7 +1720,14 @@ function toEmbed(u){
     Sound.sfx('close');
   }
   function shell(st, inner){
-    modal.innerHTML = `<button class="close" id="mClose">✕</button><h2>${escapeHtml(st.title)}</h2><p class="sub">${escapeHtml(st.tag)}</p>${inner}`;
+    const sw = st.id === 'photos' ? `<div class="sw" style="display:flex;gap:8px;margin:10px 0 4px">
+        <button class="m-btn" data-sw="photos" style="${st.mode === 'bucket' ? 'opacity:.5' : ''}">📷 our photos</button>
+        <button class="m-btn" data-sw="bucket" style="${st.mode === 'bucket' ? '' : 'opacity:.5'}">🏮 bucket list</button></div>` : '';
+    modal.innerHTML = `<button class="close" id="mClose">✕</button><h2>${escapeHtml(st.title)}</h2><p class="sub">${escapeHtml(st.tag)}</p>${sw}${inner}`;
+    modal.querySelectorAll('.sw [data-sw]').forEach(b => b.addEventListener('click', () => {
+      if(b.dataset.sw === 'bucket') openBucket({ ...st, mode:'bucket', title:'Our Bucket List' });
+      else openPhotos({ ...st, mode:'photos', title:'Our Photos' });
+    }));
     modal.scrollTop = 0;
     modalBack.classList.add('show');
     modal.querySelector('#mClose').addEventListener('click', closeModal);
@@ -1733,7 +1738,7 @@ function toEmbed(u){
     const st = STATIONS.find(s => s.id === id);
     if(!st) return;
     writePresence(st.id);   // "I was just here" — shows up for the other person
-    ({ photos:openPhotos, bucket:openBucket, songs:openSongs, countdown:openCountdown })[st.type](st);
+    ({ photos:openPhotos, songs:openSongs, countdown:openCountdown })[st.type]({ ...st, mode:'photos' });
   }
 
   // ================= PRESENCE: shared data =================
