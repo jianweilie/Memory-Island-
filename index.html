@@ -1254,15 +1254,21 @@ const s = new THREE.Mesh(new THREE.CircleGeometry(0.03,6), new THREE.MeshBasicMa
     labelLayer.appendChild(el);
     labelEls[st.id] = { el, pres: el.querySelector('.pres'), localPos:new THREE.Vector3(0, ISLAND_TOP_Y + 0.55, 3.0) };
   });
+  const LABEL_R = 1.7;    // makin besar = makin ke depan (maks sekitar 2.3)
+  const LABEL_Y = 0.5;    // tinggi sign dari permukaan pulau
   function updateLabels(){
     const rect = stageEl.getBoundingClientRect();
     camera.updateMatrixWorld(true);
     worldGroup.updateMatrixWorld(true);
+    const fx = Math.sin(yaw), fz = Math.cos(yaw);   // arah ke kamera
     islandGroups.forEach(g => {
       const d = labelEls[g.id];
+      d.localPos.set(fx * LABEL_R, ISLAND_TOP_Y + LABEL_Y, fz * LABEL_R);
       const v = d.localPos.clone().applyMatrix4(g.group.matrixWorld).project(camera);
       d.el.style.left = Math.round((v.x*0.5+0.5)*rect.width) + 'px';
       d.el.style.top  = Math.round((-v.y*0.5+0.5)*rect.height) + 'px';
+    });
+  }
     });
   }
 
