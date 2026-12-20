@@ -621,9 +621,9 @@ updateCamera();
   scene.add(worldGroup);
 
   // ---- pastel filter: semua warna dilembutkan + sedikit krem hangat ----
-  const PASTEL_SAT   = 0.55;   // makin kecil = makin kalem / tidak neon
-  const PASTEL_LIGHT = 0.20;   // makin besar = makin terang / susu
-  const PASTEL_WARM  = 0.10;   // makin besar = makin krem hangat
+  const PASTEL_SAT   = 0.78;   // makin kecil = makin kalem / tidak neon
+  const PASTEL_LIGHT = 0.10;   // makin besar = makin terang / susu
+  const PASTEL_WARM  = 0.05;   // makin besar = makin krem hangat
   const _hsl = {}, _cream = new THREE.Color(0xfff0dc);
   function pastel(color){
     color.getHSL(_hsl);
