@@ -552,7 +552,7 @@ function duck(on){
   const STATIONS = [
     // size controls how large each floating island appears.
     // The islands are intentionally different sizes for a more natural "memory world" layout.
-    { id:'photos',    type:'photos',    tag:'Station 1', title:'Our Photos',      x:-5.3, y: 0.4, z: 0.4, color:0xeab3c2, phase:0.0, size:1.22 },
+    { id:'photos',    type:'photos',    tag:'Station 1', title:'Our Photos',      x:-5.3, y: 0.4, z: 0.4, color:0xeab3c2, phase:0.0, size:1.45 },
     { id:'bucket',    type:'bucket',   tag:'Station 2', title:'Our Bucket List', x:-1.8, y:-0.5, z:-1.4, color:0xa7c7e7, phase:1.6, size:1.05 },
     { id:'songs',     type:'songs',    tag:'Station 3', title:'Our Songs Café',  x: 1.8, y: 0.6, z: 1.2, color:0xe9c9a8, phase:3.2, size:1.42 },
     { id:'countdown', type:'countdown',tag:'Station 4', title:'Countdown',       x: 5.3, y:-0.3, z:-1.0, color:0x9bbf8a, phase:4.8, size:1.45 },
@@ -564,6 +564,9 @@ const CUSTOM_ISLANDS = { photos: 'carnival_island.glb', countdown: 'mail.glb' };
   const CUSTOM_ROT = { countdown: -Math.PI/2 + 0.5 };   // per-island spin so the front faces the camera (others default to 0)
   // islands whose props are built by hand in code (no generic signpost / tree / prop)
   const HAND_BUILT = { songs: true };
+  // models whose origin sits at their base: re-centre them so the top surface lands on the island spot
+  const ANCHOR_TO_TOP = { photos: true };
+  const SLAB_SHRINK = { photos: 0.6 };   // the carnival slab is much wider than its rides: shrink the slab only
 
   // ================= THREE.JS =================
   const scene = new THREE.Scene();
@@ -779,9 +782,28 @@ updateCamera();
     const model = gltf.scene;
     toLambert(model);
 
+    if(SLAB_SHRINK[stationId]){
+      model.updateMatrixWorld(true);
+      model.traverse(o => { if(!o.isMesh) return;
+        const d = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
+        if(Math.max(d.x, d.z) > 9){ o.scale.x *= SLAB_SHRINK[stationId]; o.scale.z *= SLAB_SHRINK[stationId]; } });
+    }
     // auto-fit the footprint; model origin = centre of the island's top surface
     const size = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
-    model.scale.setScalar((FOOTPRINT * (st.size || 1)) / Math.max(size.x, size.z));
+    const sc = (FOOTPRINT * (st.size || 1)) / Math.max(size.x, size.z);
+    model.scale.setScalar(sc);
+    if(ANCHOR_TO_TOP[stationId]){
+      // the widest mesh is the island slab: its top is the ground, its centre is the middle
+      model.updateMatrixWorld(true);
+      let best = null, bestArea = 0;
+      model.traverse(o => { if(!o.isMesh) return;
+        const b = new THREE.Box3().setFromObject(o), d = b.getSize(new THREE.Vector3());
+        if(d.x * d.z > bestArea){ bestArea = d.x * d.z; best = b; } });
+      if(best){
+        const c = best.getCenter(new THREE.Vector3());
+        model.position.set(-c.x, -best.max.y, -c.z);   // already in scaled units
+      }
+    }
 
     const pivot = new THREE.Group();
     pivot.add(model);
@@ -1013,12 +1035,7 @@ updateCamera();
     new THREE.Vector3(0,     ISLAND_TOP_Y + 1.02, -0.62),
     new THREE.Vector3(0.85,  ISLAND_TOP_Y + 1.2, -0.62)
   );
-  [-0.85, 0.85].forEach(x => {
-    const p = new THREE.Mesh(new THREE.BoxGeometry(0.04,1.2,0.04), M(0xe5b965));
-    p.position.set(x, ISLAND_TOP_Y + 0.6, -0.62);
-    photoLine.add(p);
-  });
-  photoLine.add(new THREE.Mesh(new THREE.TubeGeometry(stringCurve, 16, 0.009, 5, false), M(0x6b5644)));
+  // (poles and string removed: the carnival island has its own props; photos just hang along the same line)
 
   const texLoader = new THREE.TextureLoader();
   let photoSig = '';
