@@ -621,8 +621,8 @@ updateCamera();
   scene.add(worldGroup);
 
   // ---- pastel filter: semua warna dilembutkan + sedikit krem hangat ----
-  const PASTEL_SAT   = 0.69;   // makin kecil = makin kalem / tidak neon
-  const PASTEL_LIGHT = 0.2;   // makin besar = makin terang / susu
+  const PASTEL_SAT   = 0.75;   // makin kecil = makin kalem / tidak neon
+  const PASTEL_LIGHT = 0.06;   // makin besar = makin terang / susu
   const PASTEL_WARM  = 0.05;   // makin besar = makin krem hangat
   const _hsl = {}, _cream = new THREE.Color(0xfff0dc);
   function pastel(color){
@@ -661,7 +661,7 @@ updateCamera();
     const n = 5 + Math.floor(Math.random()*4), spread = 1.2 + Math.random()*1.4;
     for(let k=0;k<n;k++){
       const mat = new THREE.SpriteMaterial({ map:puffTex, transparent:true, depthWrite:false,
-        opacity:0.4 + Math.random()*0.35, color: k%3===0 ? 0xf6e9f0 : 0xffffff });
+         opacity:0.26 + Math.random()*0.24, color: k%3===0 ? 0xf6e9f0 : 0xffffff });
       const sp = new THREE.Sprite(mat);
       const s = 1.2 + Math.random()*1.3;
       sp.scale.set(s*1.5, s, 1);
@@ -1227,7 +1227,7 @@ updateCamera();
   function placeChar(name, stationId){
     const ig = islandGroups.find(g => g.id === stationId);
     if(!ig) return;
-    if(!chars[name]) chars[name] = makeChibi(CHAR_STYLE[name]);
+    if(!chars[name]) chars[name] = charModels[name] || makeChibi(CHAR_STYLE[name]);
     const c = chars[name];
     ig.group.add(c);   // add() moves it off whichever island it was on before
     const left = name === NAMES[0];
@@ -1240,7 +1240,33 @@ updateCamera();
       c.position.y = ISLAND_TOP_Y + 0.04 + Math.abs(Math.sin(t * 2 + c.userData.phase)) * 0.012;
     });
   }
-
+  // ---- real character models (jian.glb / tepan.glb). The cylinder chibi shows until they load. ----
+  const CHAR_FILES = { Jian:'jian.glb', Tepan:'tepan.glb' };
+  const CHAR_HEIGHT = 0.6;      // tinggi karakter (makin besar = makin tinggi)
+  const charModels = {};
+  Object.entries(CHAR_FILES).forEach(([name, file]) => {
+    glbLoader.load(file, gltf => {
+      const model = gltf.scene;
+      toLambert(model);
+      const box = new THREE.Box3().setFromObject(model);
+      model.scale.setScalar(CHAR_HEIGHT / box.getSize(new THREE.Vector3()).y);
+      box.setFromObject(model);
+      const c = box.getCenter(new THREE.Vector3());
+      model.position.set(-c.x, -box.min.y, -c.z);         // kaki menapak tanah, di tengah
+      const holder = new THREE.Group();
+      holder.add(model);
+      holder.userData.phase = Math.random() * 6;
+      charModels[name] = holder;
+      const old = chars[name];                             // kalau chibi lama sudah berdiri, ganti
+      if(old && old.parent){
+        holder.position.copy(old.position);
+        holder.rotation.copy(old.rotation);
+        old.parent.add(holder);
+        old.parent.remove(old);
+        chars[name] = holder;
+      }
+    }, undefined, err => console.warn(file + ' failed to load', err));
+  });
   // ---- stars ----
   const starGroup = new THREE.Group();
   for(let i=0;i<14;i++){
@@ -1532,9 +1558,9 @@ dom.addEventListener('wheel', e => {
     // ---- day / night ----
     // ---- day / night ----
     const K = [
-      { top:col(0xc9dcee), bot:col(0xfdebe3), amb:1.0,  sun:col(0xfff3e0), si:.45, night:0,   warm:.15 },
-      { top:col(0xc4b5dc), bot:col(0xfad6c4), amb:.95,  sun:col(0xffd2a8), si:.5,  night:.1,  warm:1 },
-      { top:col(0x3d3768), bot:col(0xa87aa0), amb:.8,   sun:col(0xffcf9e), si:.35, night:1,   warm:.55 }
+      { top:col(0xbdd2e8), bot:col(0xf7d9cc), amb:.74, sun:col(0xffe9cf), si:.5,  night:0,   warm:.35 },
+      { top:col(0xb4a5d2), bot:col(0xf2bfa6), amb:.72, sun:col(0xffc79a), si:.5,  night:.1,  warm:1 },
+      { top:col(0x3d3768), bot:col(0xa87aa0), amb:.62, sun:col(0xffcf9e), si:.32, night:1,   warm:.55 }
     ];
     const MODES = ['auto','day','sunset','night'], ICON = { auto:'🔄', day:'☀️', sunset:'🌅', night:'🌙' };
     let mode = 'auto', c = 0, lastC = -1; const api = { night:0 };
