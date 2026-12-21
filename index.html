@@ -814,45 +814,92 @@ updateCamera();
       o.material = Array.isArray(o.material) ? out : out[0];
     });
   }
-// ---- bagian model yang berputar ----
-// match = potongan nama object di Blender, axis = sumbu putar, speed = radian/detik
-const SPIN_PARTS = {
-  photos: [
-    { match:/wheel|ferris|bianglala/i,            axis:'z', speed:0.25 },
-    { match:/carousel|merry|karousel|korsel/i,    axis:'y', speed:0.7  }
-  ]
-};
+// ---- spinning parts (matches the node names in carnival_island.glb) ----
 const spinners = [];
+const WHEEL_LEG_Y = -1.75;   // wheel pieces below this height (legs + base) stay still
+const WHEEL_AXIS = new THREE.Vector3(0.74, 0.02, -0.67).normalize();   // wheel axle = direction perpendicular to the wheel
+const origName = o => (o.userData && o.userData.name) || o.name || '';
+const subGeo = (g, tris) => { const s = new THREE.BufferGeometry(); for(const k in g.attributes) s.setAttribute(k, g.attributes[k]); s.setIndex(tris); return s; };
+
+// split one mesh into pieces that are not connected to each other (legs, cabins, ring...)
+function splitParts(mesh){
+  const g = mesh.geometry, pos = g.attributes.position;
+  if(!g.index) return [];
+  const I = g.index.array, nV = pos.count, par = new Int32Array(nV);
+  for(let i = 0; i < nV; i++) par[i] = i;
+  const find = x => { while(par[x] !== x){ par[x] = par[par[x]]; x = par[x]; } return x; };
+  for(let i = 0; i < I.length; i += 3){ const a = find(I[i]), b = find(I[i+1]), c = find(I[i+2]); par[b] = a; par[c] = a; }
+  const comps = new Map(), v = new THREE.Vector3();
+  for(let i = 0; i < nV; i++){
+    const r = find(i);
+    let c = comps.get(r);
+    if(!c){ c = { box:new THREE.Box3(), tris:[] }; comps.set(r, c); }
+    c.box.expandByPoint(v.fromBufferAttribute(pos, i));
+  }
+  for(let i = 0; i < I.length; i += 3) comps.get(find(I[i])).tris.push(I[i], I[i+1], I[i+2]);
+  return [...comps.values()];
+}
+
+function setupWheel(node){
+  // legs + base stay still: move them to a holder with the same transform as the wheel
+  const holder = new THREE.Group();
+  holder.position.copy(node.position); holder.quaternion.copy(node.quaternion); holder.scale.copy(node.scale);
+  node.parent.add(holder);
+  const cabins = [];
+  node.children.slice().forEach(mesh => {
+    if(!mesh.isMesh) return;
+    let keep = [];
+    splitParts(mesh).forEach(c => {
+      const size = c.box.getSize(new THREE.Vector3()), dim = Math.max(size.x, size.y, size.z);
+      if(c.box.min.y < WHEEL_LEG_Y){                       // legs / base
+        holder.add(new THREE.Mesh(subGeo(mesh.geometry, c.tris), mesh.material));
+      } else if(dim > 0.55 && dim < 0.85){                 // cabin: gets its own pivot so it can stay upright
+        const ctr = c.box.getCenter(new THREE.Vector3());
+        const m = new THREE.Mesh(subGeo(mesh.geometry, c.tris), mesh.material);
+        m.position.copy(ctr).negate();
+        const pv = new THREE.Group(); pv.position.copy(ctr); pv.add(m); node.add(pv); cabins.push(pv);
+      } else keep = keep.concat(c.tris);                   // ring, spokes, hub
+    });
+    mesh.geometry = subGeo(mesh.geometry, keep);
+  });
+  const q0 = node.quaternion.clone(), qa = new THREE.Quaternion();
+  spinners.push({ speed:0.25, angle:0, cabins,
+    spin(a){
+      this.angle += a;
+      qa.setFromAxisAngle(WHEEL_AXIS, this.angle);
+      node.quaternion.copy(q0).multiply(qa);                  // wheel turns around its axle
+      cabins.forEach(c => c.quaternion.copy(qa).conjugate()); // cabins counter-rotate = stay upright
+    } });
+}
+
+function setupCarousel(node){
+  // find the carousel's centre from all its vertices
+  const box = new THREE.Box3(), v = new THREE.Vector3();
+  node.updateWorldMatrix(true, true);
+  node.traverse(o => { if(!o.isMesh) return; const p = o.geometry.attributes.position;
+    for(let i = 0; i < p.count; i += 3) box.expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld)); });
+  const parent = node.parent, pivot = new THREE.Group();
+  parent.add(pivot);
+  pivot.position.copy(parent.worldToLocal(box.getCenter(new THREE.Vector3())));
+  pivot.updateMatrixWorld(true);
+  pivot.attach(node);
+  const up = new THREE.Vector3(0, 1, 0);
+  spinners.push({ speed:0.7, angle:0, spin(a){ this.angle += a; pivot.quaternion.setFromAxisAngle(up, this.angle); } });
+}
 
 function setupSpinners(stationId, model){
-  model.traverse(o => console.log('[' + stationId + ']', o.type, o.name));
-  const rules = SPIN_PARTS[stationId];
-  if(!rules) return;
-
-
+  model.traverse(o => console.log('[' + stationId + ']', o.type, origName(o)));   // names list for debugging (F12)
+  if(stationId !== 'photos') return;
   model.updateMatrixWorld(true);
-  const found = [];
-  const insideFound = o => { for(let p = o.parent; p; p = p.parent) if(found.some(f => f.node === p)) return true; return false; };
+  let wheel = null, carousel = null;
   model.traverse(o => {
-    if(o === model || insideFound(o)) return;
-    const r = rules.find(r => r.match.test(o.name));
-    if(r) found.push({ node:o, axis:r.axis, speed:r.speed });
+    const n = origName(o);
+    if(!wheel && /^Icosphere\.?007$/.test(n)) wheel = o;
+    if(!carousel && /^Cone\.?001$/.test(n)) carousel = o;
   });
-
-  found.forEach(f => {
-    // pasang poros di tengah benda, supaya berputar di tempat (tidak berayun)
-    const box = new THREE.Box3().setFromObject(f.node);
-    const centre = box.getCenter(new THREE.Vector3());
-    const parent = f.node.parent;
-    const pivot = new THREE.Group();
-    parent.add(pivot);
-    pivot.position.copy(parent.worldToLocal(centre));
-    pivot.updateMatrixWorld(true);
-    pivot.attach(f.node);          // posisi dunia tetap sama
-    spinners.push({ pivot, axis:f.axis, speed:f.speed });
-  });
-}
-  function placeCustomIsland(stationId, gltf){
+  if(wheel) setupWheel(wheel); else console.warn('Ferris wheel not found: check the names in the console list');
+  if(carousel) setupCarousel(carousel); else console.warn('Carousel not found: check the names in the console list');
+}  function placeCustomIsland(stationId, gltf){
     const g = islandGroups.find(x => x.id === stationId);
     const st = STATIONS.find(s => s.id === stationId);
     const model = gltf.scene;
@@ -1731,7 +1778,7 @@ dom.addEventListener('wheel', e => {
     [.30,.60].forEach(th => { if(p-d < th && p >= th) Sound.sfx('whistle'); });
 
     // bianglala + karusel ikut berputar (scroll naik = berputar mundur)
-    if(typeof spinners !== 'undefined') spinners.forEach(s => { s.pivot.rotation[s.axis] += d * 18; });
+    spinners.forEach(s => s.spin(d * s.speed * 25));
 
     // kamera turun dari atas lalu zoom ke posisi normal
     const a = ss(seg(p,0,.18));
@@ -1791,7 +1838,7 @@ dom.addEventListener('wheel', e => {
 
         cloudGroup.children.forEach(c => { c.position.x += c.userData.speed*dt; if(c.position.x > 16) c.position.x = -16; });
     starGroup.children.forEach(s => { s.material.opacity = (0.5 + Math.sin(t*2 + s.userData.phase)*0.5) * EX.night; });
-    spinners.forEach(s => { s.pivot.rotation[s.axis] += s.speed * dt; });
+    spinners.forEach(s => s.spin(s.speed * dt));
     updateLabels();
     renderer.render(scene, camera);
     requestAnimationFrame(tick);
