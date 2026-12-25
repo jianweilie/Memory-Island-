@@ -302,6 +302,12 @@
   .now-bar span{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:700; font-size:.8rem; }
   .now iframe{ display:block; width:100%; border:0; border-radius:8px; }
   body.playing .modal{ padding-bottom:260px; }
+  @media (max-width:600px){
+    .label{ padding:10px 14px; }
+    .label .tag{ font-size:1rem; padding:4px 12px; border-radius:12px; }
+    .label .sub{ display:block; font-size:.65rem; padding:2px 8px; }
+    .label .pres.show{ font-size:.6rem; }
+  }
 </style>
 </head>
 <body>
@@ -627,13 +633,13 @@ updateCamera();
     const tall = aspect < 0.8;
     if(tall !== wasTall){
       wasTall = tall;
-      yaw = tall ? 1.1 : Math.atan2(4, 9);
-      pitch = tall ? 0.7 : Math.atan2(4.8, Math.hypot(4, 9));
+      yaw = tall ? 1.32 : Math.atan2(4, 9);
+      pitch = tall ? 0.8 : Math.atan2(4.8, Math.hypot(4, 9));
       updateCamera();
     }
-    const half = Math.max(5.0, (tall ? 6.0 : 8.4) / aspect);
+    const half = Math.max(5.0, (tall ? 4.1 : 8.4) / aspect);
     camera.left = -half*aspect; camera.right = half*aspect;
-    camera.top = half; camera.bottom = -half;
+    camera.top = half*(tall?1.13:1); camera.bottom = -half*(tall?0.87:1);
     camera.updateProjectionMatrix();
   }
   fitCamera();
@@ -1165,6 +1171,13 @@ setupSpinners(stationId, model);
     if(open && Math.abs(trainState.t - newTarget) < 0.002){ trainState.pending = null; openStation(id); }
   }
 
+  // tap: open the popup immediately, the train follows behind
+  function visitStation(id){
+    trainState.pending = null;
+    goToStation(id, false);
+    openStation(id);
+  }
+
   // ================= LIVING ISLAND =================
   // what you two add shows up on the islands: photos hang on a string, lanterns for bucket-list
   // items (lit when done), coffee cups on the counter of the songs café.
@@ -1402,7 +1415,7 @@ const s = new THREE.Mesh(new THREE.CircleGeometry(0.03,6), new THREE.MeshBasicMa
     el.className = 'label';
     el.innerHTML = `<div class="tag">${st.tag}</div><div class="sub">"${st.title}"</div><div class="pres"></div>`;
     el.addEventListener('mouseenter', () => goToStation(st.id, false));
-    el.addEventListener('click', () => goToStation(st.id, true));
+    el.addEventListener('click', () => visitStation(st.id));
     labelLayer.appendChild(el);
     labelEls[st.id] = { el, pres: el.querySelector('.pres'), localPos:new THREE.Vector3(0, ISLAND_TOP_Y + 0.55, 3.0) };
   });
@@ -1475,7 +1488,7 @@ dom.addEventListener('wheel', e => {
   dom.addEventListener('click', e => {
     if(dragDist > 6) return;            // that was a pan, not a tap
     const id = pickStation(e);
-    if(id) goToStation(id, true);
+    if(id) visitStation(id);
   });
   // desktop: the train follows your mouse from island to island
   let lastHover = 0;
