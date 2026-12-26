@@ -334,17 +334,162 @@
   .album .bunny{ width:50px; } .album .heart{ width:24px; }
   @media (min-width:701px) and (min-height:501px){
     .album .book{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); }
-    .album .m-tabs{ display:none; }
-    .album .m-panel{ display:block; grid-row:1; }
-    .album .m-panel[data-p=add]{ grid-column:1; padding-right:18px; border-right:2px dashed #b7a488; }
-    .album .m-panel[data-p=gallery]{ grid-column:2; padding-left:18px; }
-    .album .page-title{ display:block; }
+    .album .book .m-tabs{ display:none; }
+    .album .book .m-panel{ display:block; grid-row:1; }
+    .album .book .m-panel[data-p=add]{ grid-column:1; padding-right:18px; border-right:2px dashed #b7a488; }
+    .album .book .m-panel[data-p=gallery]{ grid-column:2; padding-left:18px; }
+    .album .book .page-title{ display:block; }
   }
   @media (max-width:600px){
     .modal.album{ max-width:100%; height:92dvh; border-radius:24px 24px 0 0; border-bottom:none; }
     .album .photo-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
     .album .cloud{ right:66px; top:20px; width:50px; }
   }
+  /* ---- bucket list journal ---- */
+  .journal .bar{ height:14px; border:2.5px solid #7A5635; border-radius:10px; background:#fff; overflow:hidden; margin:4px 0 14px; }
+  .journal .bar i{ display:block; height:100%; background:#A9C68B; transition:width .3s; }
+  .journal .filters{ display:flex; gap:10px; margin-bottom:16px; }
+  .journal .filters .m-btn{ background:#FFFDF8; } .journal .filters .on{ background:#F5C45E; }
+  .journal #list{ background:#FFFDF8 linear-gradient(#e6dcc6 1px,transparent 1px) 0 0/22px 22px; background-image:linear-gradient(#e6dcc6 1px,transparent 1px),linear-gradient(90deg,#e6dcc6 1px,transparent 1px); border-radius:18px; padding:14px; margin-bottom:14px; }
+  .journal .bucket-item{ position:relative; background:#FFFDF8; border:2.5px solid #7A5635; border-radius:14px; box-shadow:0 4px 0 #7A5635; padding:12px; margin-bottom:12px; }
+  .journal .bucket-item.done{ background:#EAF3DD; }
+  .journal .bucket-item.done::after{ content:'done ♡'; position:absolute; right:52px; top:50%; transform:translateY(-50%) rotate(-10deg); border:2.5px solid #C8665C; color:#C8665C; border-radius:8px; padding:1px 10px; font-weight:700; pointer-events:none; }
+  .journal .bucket-item.done .t{ padding-right:80px; }
+  /* ---- cafe menu ---- */
+  .cafe .menu{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); background:#FFFDF8; border:3px solid #7A5635; border-radius:18px; box-shadow:0 5px 0 #7A5635; }
+  .cafe .menu>div{ padding:14px; min-width:0; } .cafe .menu>div+div{ border-left:2px dashed #b7a488; }
+  .cafe .menu h3{ font-family:'Caveat',cursive; font-size:1.6rem; text-align:center; margin:0 0 10px; }
+  .cafe .none{ text-align:center; font-size:.75rem; color:var(--ink-dim); }
+  .cafe .song{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; }
+  .cafe .song .info{ flex:1 1 calc(100% - 80px); min-width:0; overflow-wrap:anywhere; }
+  .cafe .thumb, .cafe .pick span{ width:64px; height:64px; flex:none; border:2.5px solid #7A5635; border-radius:14px; background:#F6E9CF; overflow:hidden; display:block; }
+  .cafe .thumb svg, .cafe .thumb img, .cafe .pick svg, .cafe .pick img{ width:100%; height:100%; object-fit:cover; }
+  .cafe .play{ margin-left:auto; }
+  .cafe .picks{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .cafe .p-form .pick{ display:flex; flex-direction:column; align-items:center; text-align:center; cursor:pointer; position:relative; margin:0; }
+  .cafe .pick input{ position:absolute; opacity:0; width:1px; min-height:0; }
+  .cafe .pick input:checked+span{ background:#F5C45E; box-shadow:0 4px 0 #7A5635; }
+  .cafe .pick input:focus-visible+span{ outline:3px solid #7A5635; }
+  @media (max-width:600px){
+    .cafe .menu{ grid-template-columns:1fr; } .cafe .menu>div+div{ border-left:none; border-top:2px dashed #b7a488; }
+  }
+  /* ---- record player ---- */
+  .cafe .deck{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); background:#E9DCC3; border-radius:20px; padding:16px; }
+  .cafe .side{ min-width:0; text-align:center; padding-right:16px; }
+  .cafe .side.right{ padding:0 0 0 16px; border-left:2px dashed #b7a488; }
+  .cafe h3{ font-family:'Caveat',cursive; font-size:1.5rem; margin:0 0 10px; text-align:center; }
+  .cafe .seek{ display:flex; align-items:center; gap:8px; font-size:.75rem; font-weight:700; }
+  .cafe .seek .wave{ flex:1; min-width:0; gap:2px; cursor:pointer; overflow:hidden; }
+  .cafe .wave i.ahead{ opacity:.25; }
+  .cafe .flat{ background:none; border:none; cursor:pointer; color:#3a2c14; font-size:.9rem; width:30px; flex:none; opacity:.55; }
+  .cafe #bShuf[aria-pressed=true]{ opacity:1; background:#F5C45E; border-radius:8px; }
+  .cafe .ctrl{ align-items:center; }
+  .cafe .cover-pick{ display:block; margin-top:4px; font-size:.8rem; }
+  .cafe .albums{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:12px; }
+  .cafe .tile{ background:none; border:none; cursor:pointer; color:inherit; font:inherit; min-width:0; padding:0; overflow-wrap:anywhere; }
+  .cafe .tile span{ display:flex; align-items:center; justify-content:center; aspect-ratio:1; border:2.5px solid #7A5635; border-radius:14px; background:#FFFDF8; overflow:hidden; font-size:1.6rem; margin-bottom:5px; }
+  .cafe .tile img, .cafe .tile svg{ width:100%; height:100%; object-fit:cover; }
+  .cafe .tile.on span{ background:#F5C45E; box-shadow:0 5px 0 #7A5635; }
+  .cafe .tile b, .cafe .tile small{ display:block; font-size:.75rem; } .cafe .tile small{ opacity:.7; font-weight:400; }
+  .cafe .album-head{ display:flex; align-items:center; gap:8px; margin:6px 0 10px; text-align:left; } .cafe .album-head b{ flex:1; min-width:0; }
+  .cafe .new-album{ background:#FFFDF8; border:2.5px dashed #7A5635; border-radius:14px; padding:10px; margin-bottom:10px; text-align:left; }
+  .cafe .new-album input[type=text], .cafe #alb{ width:100%; padding:8px; border:2px solid #d8c7a6; border-radius:12px; margin-bottom:6px; background:#FFF8EA; }
+  .cafe .move{ max-width:80px; font-size:.7rem; border:2px solid #d8c7a6; border-radius:8px; background:#FFF8EA; }
+  .cafe .turntable{ width:100%; max-width:300px; }
+  .cafe .disc{ transform-origin:95.95px 96.27px; } .cafe .arm{ transform-origin:210px 38px; transform:rotate(-14deg); transition:transform .5s; }
+  .cafe .spin .disc{ animation:vinyl 2.4s linear infinite; } .cafe .spin .arm{ transform:none; }
+  @keyframes vinyl{ to{ transform:rotate(360deg); } }
+  .cafe #now-name{ font-family:'Caveat',cursive; font-size:1.5rem; margin:8px 0; overflow-wrap:anywhere; }
+  .cafe .wave{ display:flex; justify-content:center; align-items:center; gap:3px; height:32px; }
+  .cafe .wave i{ width:3px; border-radius:2px; background:#4a3522; }
+  .cafe .spin .wave i{ animation:wv .7s ease-in-out infinite alternate; } @keyframes wv{ to{ transform:scaleY(.3); } }
+  .cafe .ctrl{ display:flex; justify-content:center; gap:10px; margin:14px 0; }
+  .cafe .round{ width:40px; height:40px; flex:none; border-radius:50%; border:2.5px solid #7A5635; background:#FFFDF8; box-shadow:0 4px 0 #7A5635; color:#3a2c14; cursor:pointer; }
+  .cafe .round.main, .cafe .round.go{ background:#C9E4B4; }
+  .cafe .round:active{ transform:translateY(3px); box-shadow:0 1px 0 #7A5635; }
+  .cafe .snaps{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+  .cafe .snap{ position:relative; aspect-ratio:1; border:2.5px solid #7A5635; border-radius:12px; background:#FFFDF8; overflow:hidden; display:flex; align-items:center; justify-content:center; margin:0; }
+  .cafe .snap img{ width:100%; height:100%; object-fit:cover; }
+  .cafe .snap.add{ cursor:pointer; font-size:1.6rem; } .cafe .snap input{ position:absolute; inset:0; opacity:0; cursor:pointer; }
+  .cafe .snap .rm{ position:absolute; top:3px; right:3px; background:#fff; border-radius:10px; }
+  .cafe .plist, .cafe .song{ display:flex; flex-wrap:nowrap; align-items:center; gap:10px; margin-bottom:10px; padding:6px; border:2px solid transparent; border-radius:14px; background:none; text-align:left; }
+  .cafe .plist.on{ background:#FFFDF8; border-color:#7A5635; }
+  .cafe .deck .thumb{ width:44px; height:44px; }
+  .cafe .name, .cafe .song button.info{ flex:1 1 0; min-width:0; background:none; border:none; text-align:left; cursor:pointer; color:inherit; font:inherit; overflow-wrap:anywhere; }
+  .cafe .name small, .cafe .info small, .cafe .info em{ display:block; font-size:.72rem; opacity:.75; }
+  .cafe #songList{ border-top:2px solid #b7a488; padding-top:10px; }
+  .cafe .ticket{ max-width:440px; margin:0 auto; background:#FFFDF8; border:3px solid #7A5635; border-radius:22px; box-shadow:0 6px 0 #7A5635; padding:18px; }
+  .cafe .ticket .step{ margin:16px 0 8px; font-weight:700; border-top:2px dashed #d8c7a6; padding-top:12px; }
+  .cafe .ticket .step b{ display:inline-block; width:24px; height:24px; line-height:24px; text-align:center; border-radius:50%; background:#F5C45E; margin-right:6px; }
+  .cafe .ticket input[type=text], .cafe .ticket input[type=url], .cafe .ticket textarea{ border:2.5px solid #d8c7a6; border-radius:16px; margin-bottom:8px; background:#FFF8EA; }
+  .cafe .ticket textarea{ min-height:64px; }
+  .cafe .order{ display:block; width:100%; margin-top:10px; padding:12px; font-size:1rem; background:#F4B6B0; }
+  @media (max-width:700px){
+    .cafe .deck{ grid-template-columns:1fr; padding:12px; } .cafe .side{ padding:0; }
+    .cafe .side.right{ padding:14px 0 0; border-left:none; border-top:2px dashed #b7a488; }
+  }
+  @media (max-width:600px){
+    body.playing #now{ top:auto; bottom:6px; left:6px; right:6px; width:auto; }
+    body.playing #now iframe{ height:90px !important; }
+    body.playing .modal.cafe{ padding-bottom:170px; }
+  }
+  @media (min-width:601px){
+    body:has(#modalBack.show .modal.cafe) #now{ width:210px; }
+    body:has(#modalBack.show .modal.cafe) #now iframe{ height:80px !important; }
+  }
+  /* ---- café spacing ---- */
+  .cafe .deck{ padding:22px 20px; align-items:start; }
+  .cafe .side{ padding-right:22px; } .cafe .side.right{ padding:0 0 0 22px; }
+  .cafe h3{ margin-bottom:16px; }
+  .cafe .albums{ gap:16px; margin-bottom:22px; align-items:start; }
+  .cafe .tile{ display:flex; flex-direction:column; justify-content:flex-start; gap:2px; }
+  .cafe .tile span{ width:100%; margin-bottom:10px; }
+  .cafe .new-album{ display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:16px; margin-bottom:22px; }
+  .cafe .new-album[hidden]{ display:none; }
+  .cafe .new-album input[type=text]{ margin:0; }
+  .cafe .new-album .cover-pick{ display:flex; flex-direction:column; gap:8px; margin:0; }
+  .cafe .new-album .saved-note{ margin:0; }
+  .cafe .album-head{ margin:0 0 14px; }
+  .cafe #songList{ padding-top:16px; }
+  .cafe #now-name{ margin:18px 0 12px; }
+  .cafe .ctrl{ margin:20px 0 4px; }
+  @media (max-width:700px){
+    .cafe .deck{ padding:16px 12px; } .cafe .side{ padding:0; }
+    .cafe .side.right{ padding:22px 0 0; margin-top:18px; } .cafe .albums{ gap:10px; }
+  }
+  /* ---- letters ---- */
+  .mail .envs{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:22px 18px; background:#E9DCC3; border-radius:20px; padding:22px 18px; }
+  .mail .envs .empty-mini{ grid-column:1/-1; }
+  .mail .env{ position:relative; display:flex; flex-direction:column; align-items:center; gap:3px; text-align:center; min-width:0; overflow-wrap:anywhere; }
+  .mail .env small{ font-size:.72rem; opacity:.75; }
+  .mail .env .open{ position:relative; width:100%; aspect-ratio:3/2; margin-bottom:10px; background:#FFFDF8; border:2.5px solid #7A5635; border-radius:12px; box-shadow:0 5px 0 #7A5635; overflow:hidden; cursor:pointer; padding:0; }
+  .mail .flap{ position:absolute; inset:0 0 42% 0; background:#F6E3C0; clip-path:polygon(0 0,100% 0,50% 100%); }
+  .mail .seal{ position:absolute; left:50%; top:58%; width:36px; height:36px; margin:-18px 0 0 -18px; border-radius:50%; background:#E9897E; border:2.5px solid #7A5635; color:#fff; display:flex; align-items:center; justify-content:center; }
+  .mail .locked .open{ background:#F1E9DA; }
+  .mail .ready .when{ color:#C8665C; font-weight:700; opacity:1; }
+  .mail .env .rm{ position:absolute; top:-10px; right:-6px; background:#fff; border-radius:12px; }
+  .mail .shake{ animation:shake .4s; } @keyframes shake{ 25%{ transform:translateX(-6px) rotate(-2deg); } 75%{ transform:translateX(6px) rotate(2deg); } }
+  .mail .paper{ max-width:460px; margin:0 auto 18px; background:#FFFDF8; border:3px solid #7A5635; border-radius:20px; box-shadow:0 6px 0 #7A5635; padding:20px; }
+  .mail .paper input:not([type=file]), .mail .paper textarea{ width:100%; border:2.5px solid #d8c7a6; border-radius:14px; background:#FFF8EA; margin-bottom:12px; }
+  .mail .paper textarea{ min-height:140px; }
+  .mail .cover-pick{ display:block; margin-bottom:8px; }
+  .mail .order{ display:block; width:100%; padding:12px; background:#F4B6B0; }
+  .mail .letter h3{ font-family:'Caveat',cursive; font-size:1.8rem; margin:0 0 10px; }
+  .mail .letter p{ white-space:pre-wrap; overflow-wrap:anywhere; line-height:28px; background:repeating-linear-gradient(transparent 0 27px,#e6dcc6 27px 28px); }
+  .mail .letter img{ display:block; width:100%; border-radius:12px; margin-bottom:12px; }
+  .mail .letter small{ display:block; margin-bottom:12px; }
+  /* ---- mood + miss you ---- */
+  #love{ position:fixed; left:10px; bottom:calc(52px + env(safe-area-inset-bottom, 0px)); z-index:26; display:flex; flex-direction:column-reverse; align-items:flex-start; gap:8px; }
+  body.playing #love{ bottom:250px; }
+  #love button, #theirMood{ background:#FFF6E3; color:#4a3522; border:2px solid #7A5635; border-radius:18px; box-shadow:0 3px 0 #7A5635; padding:6px 12px; font:700 .78rem 'Nunito',sans-serif; cursor:pointer; }
+  #moodList{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; background:#FFF6E3; border:2px solid #7A5635; border-radius:16px; padding:8px; width:min(280px,80vw); }
+  #moodList[hidden], #theirMood[hidden], #missPop[hidden]{ display:none; }
+  #love #moodList button{ border:none; box-shadow:none; padding:4px 0; font-size:1.3rem; }
+  #moodList small{ display:block; font-size:.58rem; }
+  #missPop{ position:fixed; left:50%; top:40%; transform:translate(-50%,-50%); z-index:60; min-width:220px; background:#FFF6E3; color:#4a3522; border:4px solid #7A5635; border-radius:26px; box-shadow:0 8px 0 #7A5635; padding:22px; font:700 1.5rem 'Caveat',cursive; cursor:pointer; }
+  #missPop span{ display:block; font-size:3rem; animation:beat 1s ease-in-out infinite; }
+  #missPop small{ display:block; font:400 .7rem 'Nunito',sans-serif; opacity:.6; }
+  @keyframes beat{ 50%{ transform:scale(1.2); } }
 </style>
 </head>
 <body>
@@ -590,7 +735,7 @@ function duck(on){
   // Hosting outside Claude? Paste a Firebase Realtime Database URL here so you both share data
   // across devices, e.g. 'https://your-project-default-rtdb.firebaseio.com' (no trailing slash).
   // Empty = uses Claude's shared storage if available, otherwise this-device-only localStorage.
-const FIREBASE_URL = 'https://memory-island-89fc6-default-rtdb.asia-southeast1.firebasedatabase.app/island/YOUR-SECRET';
+  const FIREBASE_URL = 'https://memory-island-89fc6-default-rtdb.asia-southeast1.firebasedatabase.app/island/YOUR-SECRET';
 
   async function loadShared(key, fallback){
     try{
@@ -607,16 +752,17 @@ const FIREBASE_URL = 'https://memory-island-89fc6-default-rtdb.asia-southeast1.f
       return raw ? JSON.parse(raw) : fallback;
     }catch(e){ return fallback; }
   }
+  let saveError = '';
   async function saveShared(key, value){
     try{
       if(FIREBASE_URL){
         const r = await fetch(`${FIREBASE_URL}/${key}.json`, { method:'PUT', body: JSON.stringify(value) });
-        return r.ok;
+        saveError = r.ok ? '' : 'Firebase ' + r.status; return r.ok;
       }
       if(window.storage){ await window.storage.set(key, JSON.stringify(value), true); return true; }
       localStorage.setItem('oi-' + key, JSON.stringify(value));
       return true;
-    }catch(e){ return false; }
+    }catch(e){ saveError = e.name; return false; }
   }
 
   // ================= STATIONS =================
@@ -626,7 +772,7 @@ const FIREBASE_URL = 'https://memory-island-89fc6-default-rtdb.asia-southeast1.f
     // Our Photos and Our Bucket List share the carnival island (a switch at the top of its pop-up).
     { id:'photos',    type:'photos',    tag:'Station 1', title:'Our Photos',      x:-5.0, y: 0.4, z: 0.4, color:0xeab3c2, phase:0.0, size:2.0 },
     { id:'songs',     type:'songs',     tag:'Station 2', title:'Our Songs Café',  x: 0.0, y: 0.6, z: 1.2, color:0xe9c9a8, phase:3.2, size:2.7 },
-    { id:'countdown', type:'countdown', tag:'Station 3', title:'Countdown',       x: 5.0, y:-0.3, z:-1.0, color:0x9bbf8a, phase:4.8, size:2.0 },
+    { id:'countdown', type:'countdown', tag:'Station 3', title:'Our Letters',       x: 5.0, y:-0.3, z:-1.0, color:0x9bbf8a, phase:4.8, size:2.0 },
   ];
 
   // islands that use their own Blender model instead of the default floating island
@@ -1264,35 +1410,41 @@ setupSpinners(stationId, model);
     });
   }
 
-  // ---- bucket island: a ring of little lanterns, lit = done ----
+  function starTexture(on){
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const x = c.getContext('2d');
+    if(on){ x.shadowColor = '#ffd36b'; x.shadowBlur = 14; }
+    x.beginPath();
+    for(let i = 0; i < 10; i++){
+      const r = i % 2 ? 9 : 21, a = -Math.PI / 2 + i * Math.PI / 5;
+      x.lineTo(32 + r * Math.cos(a), 32 + r * Math.sin(a));
+    }
+    x.closePath();
+    if(on){ x.fillStyle = '#ffe58a'; x.fill(); x.fill(); }
+    else { x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 3; x.stroke(); }
+    return new THREE.CanvasTexture(c);
+  }
+  // ---- bucket island: stars in the sky, shining = done ----
   const lanternGroup = new THREE.Group();
-  gOf('photos').add(lanternGroup);   // bucket-list lanterns line the front edge of the carnival island
+  gOf('photos').add(lanternGroup);   // bucket-list stars float above the carnival island
   let lanternSig = '';
   function applyLanterns(items){
     items = items || [];
-    const total = Math.min(items.length, 8);
+    const total = Math.min(items.length, 12);
     const doneAll = items.filter(x => x.done).length;
-    const sig = items.length + '|' + items.slice(0, 8).map(x => x.done ? 1 : 0).join('') + '|' + doneAll;
+    const sig = items.length + '|' + items.slice(0, 12).map(x => x.done ? 1 : 0).join('') + '|' + doneAll;
     if(sig === lanternSig) return;
     lanternSig = sig;
     clearGroup(lanternGroup);
     const lit = Math.min(doneAll, total);
     for(let i = 0; i < total; i++){
-      const th = (25 + i * (130 / 7)) * Math.PI / 180;
-      const lg = new THREE.Group();
-      lg.position.set(1.7 * Math.cos(th), ISLAND_TOP_Y, 1.55 * Math.sin(th));
-      const pole = new THREE.Mesh(new THREE.BoxGeometry(0.025,0.3,0.025), M(0x6b5644)); pole.position.y = 0.15;
-      const isLit = i < lit;
-      const lampMat = isLit ? new THREE.MeshBasicMaterial({ color:0xffe08a }) : M(0x9a9285);
-      const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.1,0.1,0.1), lampMat); lamp.position.y = 0.35;
-      lg.add(pole, lamp);
-      if(isLit){
-        const glow = new THREE.Mesh(new THREE.SphereGeometry(0.12,10,8), new THREE.MeshBasicMaterial({ color:0xffd36b, transparent:true, opacity:0.25, depthWrite:false }));
-        glow.position.y = 0.35;
-        lg.add(glow);
-        lg.userData.glow = glow;
-      }
-      lanternGroup.add(lg);
+      const on = i < lit;
+      const star = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTexture(on), transparent:true, depthWrite:false }));
+      const x = total === 1 ? 0 : -1.7 + 3.4 * i / (total - 1);
+      star.position.set(x, ISLAND_TOP_Y + 3.15 + (i % 3) * 0.32 - x * x * 0.1, -0.3);
+      star.scale.setScalar(on ? 0.42 : 0.26);
+      star.userData.on = on;
+      lanternGroup.add(star);
     }
   }
 
@@ -1356,7 +1508,7 @@ setupSpinners(stationId, model);
 
   function updateLiving(t){
     lanternGroup.children.forEach((lg, i) => {
-      if(lg.userData.glow) lg.userData.glow.material.opacity = 0.22 + Math.sin(t * 3 + i) * 0.07;
+      if(lg.userData.on) lg.material.opacity = 0.82 + Math.sin(t * 3 + i) * 0.18;
     });
     cups.forEach(c => c.steam.forEach((s, j) => {
       const a = (t * 0.45 + c.ph + j * 0.5) % 1;
@@ -1798,7 +1950,7 @@ dom.addEventListener('wheel', e => {
     [.30, .45, 'all aboard…',                ''],
     [.45, .60, 'Station 2 · Our Songs Café', 'every song has a story'],
     [.60, .75, 'next stop…',                 ''],
-    [.75, 1.01,'Station 3 · Countdown',      'a letter is waiting for you']
+    [.75, 1.01,'Station 3 · Our Letters',     'a letter is waiting for you']
   ];
 
   jEl.addEventListener('scroll', () => {
@@ -1985,6 +2137,24 @@ function toEmbed(u){
   function markPlaying(){
     modal.querySelectorAll('.play').forEach(b => { b.textContent = b.dataset.id === playingId ? '■ stop' : '▶ play'; });
   }
+  let yt = { t:0, d:0, state:-1, ok:false }, onDeck = () => {};
+  const ytFrame = () => document.querySelector('#nowBox iframe[src*="youtube.com"]');
+  const ytReady = () => !!ytFrame() && yt.ok;
+  function ytSend(func, args = []){
+    const f = ytFrame(); if(f) f.contentWindow.postMessage(JSON.stringify({ event:'command', func, args }), 'https://www.youtube.com');
+  }
+  window.addEventListener('message', e => {
+    const f = ytFrame();
+    if(e.origin !== 'https://www.youtube.com' || !f || e.source !== f.contentWindow) return;
+    let m; try{ m = JSON.parse(e.data); }catch(x){ return; }
+    const i = m.info; if(!i || typeof i !== 'object') return;
+    const before = yt.state;
+    yt.ok = true;
+    if(i.currentTime != null) yt.t = i.currentTime;
+    if(i.duration) yt.d = i.duration;
+    if(i.playerState != null) yt.state = i.playerState;
+    onDeck(yt.state === 0 && before !== 0);
+  });
   function stopSong(){
     playingId = null;
     document.getElementById('nowBox').innerHTML = '';
@@ -1995,10 +2165,14 @@ function toEmbed(u){
   }
   function playSong(song, em){
     playingId = songId(song);
+    yt = { t:0, d:0, state:-1, ok:false };
+    const src = em.src.includes('youtube.com') ? em.src + '&enablejsapi=1' : em.src;
     document.getElementById('nowTitle').textContent = song.title;
-    document.getElementById('nowBox').innerHTML = `<iframe src="${escapeHtml(em.src)}" height="${Math.min(em.h, 170)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+    document.getElementById('nowBox').innerHTML = `<iframe src="${escapeHtml(src)}" height="${Math.min(em.h, 170)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
     document.getElementById('now').hidden = false;
     document.body.classList.add('playing');
+    const frame = ytFrame();
+    if(frame) frame.addEventListener('load', () => frame.contentWindow.postMessage(JSON.stringify({ event:'listening', id:1 }), 'https://www.youtube.com'));
     Sound.duck(true);
     markPlaying();
   }
@@ -2010,8 +2184,8 @@ function toEmbed(u){
   function shell(st, inner){
     const sw = st.id === 'photos' ? `<div class="sw" style="display:flex;gap:8px;margin:10px 0 4px">
         <button class="m-btn" data-sw="photos" style="${st.mode === 'bucket' ? 'opacity:.5' : ''}">📷 our photos</button>
-        <button class="m-btn" data-sw="bucket" style="${st.mode === 'bucket' ? '' : 'opacity:.5'}">🏮 bucket list</button></div>` : '';
-    modal.classList.remove('album');
+        <button class="m-btn" data-sw="bucket" style="${st.mode === 'bucket' ? '' : 'opacity:.5'}">⭐ bucket list</button></div>` : '';
+    modal.classList.remove('album','journal','cafe','mail');
     modal.innerHTML = `<button class="close" id="mClose">✕</button><h2>${escapeHtml(st.title)}</h2><p class="sub">${escapeHtml(st.tag)}</p>${sw}${inner}`;
     modal.querySelectorAll('.sw [data-sw]').forEach(b => b.addEventListener('click', () => {
       if(b.dataset.sw === 'bucket') openBucket({ ...st, mode:'bucket', title:'Our Bucket List' });
@@ -2059,10 +2233,55 @@ function toEmbed(u){
     applyPresence();
     await saveShared('presence', latest);
   }
+  // ================= MOOD + MISS YOU =================
+  const MOODS = [['🥰','lagi sayang'],['😊','senang'],['🥺','butuh dipeluk'],['😴','capek'],['😢','sedih'],['😤','kesal'],['🍜','lapar'],['📞','mau ditelepon']];
+  const love = document.createElement('div');
+  love.id = 'love';
+  love.innerHTML = `<button id="missBtn">💗 kangen kamu</button><button id="moodBtn">🙂 mood</button>
+    <div id="moodList" hidden>${MOODS.map((m,i) => `<button data-i="${i}">${m[0]}<small>${m[1]}</small></button>`).join('')}</div>
+    <div id="theirMood" hidden></div>`;
+  const missPop = document.createElement('button');
+  missPop.id = 'missPop'; missPop.hidden = true;
+  document.body.append(love, missPop);
+  const $love = q => love.querySelector(q);
+  const other = () => NAMES.find(n => n !== me);
+  let theirMissAt = 0;
+  async function loadLove(){
+    const who = other();
+    const [miss, mood, mine] = await Promise.all([ loadShared('miss-' + who, null), loadShared('mood-' + who, null), loadShared('mood-' + me, null) ]);
+    if(who !== other()) return;
+    const fresh = m => m && MOODS[m.i] && Date.now() - m.at < 86400000;   // a mood lasts one day
+    $love('#theirMood').hidden = !fresh(mood);
+    if(fresh(mood)) $love('#theirMood').textContent = `${who}: ${MOODS[mood.i][0]} ${MOODS[mood.i][1]}`;
+    $love('#moodBtn').textContent = fresh(mine) ? `${MOODS[mine.i][0]} mood` : '🙂 mood';
+    let seen = 0; try{ seen = Number(localStorage.getItem('oi-seen-' + me)) || 0; }catch(e){}
+    theirMissAt = miss ? miss.at : 0;
+    missPop.hidden = !(theirMissAt > seen);
+    if(!missPop.hidden) missPop.innerHTML = `<span>💗</span>${escapeHtml(who)} kangen kamu<small>tap to close</small>`;
+  }
+  missPop.addEventListener('click', () => {
+    try{ localStorage.setItem('oi-seen-' + me, theirMissAt); }catch(e){}
+    missPop.hidden = true;
+  });
+  $love('#missBtn').addEventListener('click', async e => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    const ok = await saveShared('miss-' + me, { at: Date.now() });
+    btn.textContent = ok ? 'terkirim ♡' : 'gagal, coba lagi';
+    setTimeout(() => { btn.textContent = '💗 kangen kamu'; btn.disabled = false; }, 2500);
+  });
+  $love('#moodBtn').addEventListener('click', () => { $love('#moodList').hidden = !$love('#moodList').hidden; });
+  love.querySelectorAll('#moodList button').forEach(b => b.addEventListener('click', async () => {
+    $love('#moodList').hidden = true;
+    const i = Number(b.dataset.i);
+    if(await saveShared('mood-' + me, { i, at: Date.now() })) $love('#moodBtn').textContent = `${MOODS[i][0]} mood`;
+  }));
+
   function refreshPill(){ mePill.textContent = 'you: ' + me + ' ⇄'; }
   function onMeChanged(){
     refreshPill();
     writePresence(myStation || STATIONS[0].id);
+    loadLove();
   }
   mePill.addEventListener('click', () => { setMe(NAMES.find(n => n !== me)); onMeChanged(); });
 
@@ -2215,12 +2434,21 @@ function toEmbed(u){
   async function openBucket(st){
     shell(st, `
       <div class="progress" id="prog"></div>
+      <div class="bar"><i id="fill"></i></div>
+      <div class="filters"><button class="m-btn on" data-f="all">all</button><button class="m-btn" data-f="todo">not yet</button><button class="m-btn" data-f="done">done ♡</button></div>
       <div id="list"><div class="empty-mini">loading…</div></div>
       <div class="p-form">
         ${whoPicker()}
         <div class="add-row"><input type="text" id="txt" placeholder="visit taiwan together"><button class="m-btn" id="add">add</button></div>
       </div>`);
     bindWho();
+    modal.classList.add('album','journal');
+    let filter = 'all';
+    modal.querySelectorAll('.filters button').forEach(b => b.addEventListener('click', () => {
+      filter = b.dataset.f;
+      modal.querySelectorAll('.filters button').forEach(x => x.classList.toggle('on', x === b));
+      render();
+    }));
     const KEY = 'bucket';
     let items = await loadShared(KEY, []);
     applyLanterns(items);
@@ -2228,9 +2456,11 @@ function toEmbed(u){
 
     function render(){
       const done = items.filter(x => x.done).length;
+      modal.querySelector('#fill').style.width = (items.length ? done / items.length * 100 : 0) + '%';
       modal.querySelector('#prog').textContent = items.length ? `${done} / ${items.length} done` : '';
       if(!items.length){ listEl.innerHTML = '<div class="empty-mini">nothing yet — what do you want to do together?</div>'; return; }
-      const order = items.map((b,i) => ({b,i})).sort((a,c) => (a.b.done?1:0) - (c.b.done?1:0));
+      const order = items.map((b,i) => ({b,i})).filter(({b}) => filter === 'all' || (filter === 'done') === !!b.done).sort((a,c) => (a.b.done?1:0) - (c.b.done?1:0));
+      if(!order.length){ listEl.innerHTML = '<div class="empty-mini">nothing here yet ♡</div>'; return; }
       listEl.innerHTML = order.map(({b,i}) => `
         <div class="bucket-item ${b.done?'done':''}">
           <div class="checkbox ${b.done?'checked':''}" data-i="${i}"></div>
@@ -2261,99 +2491,210 @@ function toEmbed(u){
   }
 
   // ================= STATION 3: OUR SONGS CAFÉ =================
+    // menu pictures. To use a real photo, put its link in img, e.g. img:'https://…/cake.jpg'
+  const PICS = [
+    { k:'strawberry', n:'Strawberry cake', c:'sweet', img:'', art:'<svg viewBox="0 0 80 80" stroke="#7A5635" stroke-width="3" stroke-linejoin="round"><path d="M12 46L52 22L68 34V58H12Z" fill="#FFF1D6"/><path d="M12 46L52 22L68 34L30 50Z" fill="#F4B6B0"/><circle cx="50" cy="24" r="7" fill="#E9897E"/></svg>' },
+    { k:'choco', n:'Chocolate cake', c:'sweet', img:'', art:'<svg viewBox="0 0 80 80" stroke="#7A5635" stroke-width="3" stroke-linejoin="round"><path d="M12 46L52 22L68 34V58H12Z" fill="#B98159"/><path d="M12 46L52 22L68 34L30 50Z" fill="#7A4B32"/><circle cx="50" cy="24" r="7" fill="#E9897E"/></svg>' },
+    { k:'matchacake', n:'Matcha cake', c:'sweet', img:'', art:'<svg viewBox="0 0 80 80" stroke="#7A5635" stroke-width="3" stroke-linejoin="round"><path d="M12 46L52 22L68 34V58H12Z" fill="#DCE9BE"/><path d="M12 46L52 22L68 34L30 50Z" fill="#8FB56A"/><circle cx="50" cy="24" r="7" fill="#E9897E"/></svg>' },
+    { k:'latte', n:'Caffe latte', c:'drink', img:'', art:'<svg viewBox="0 0 80 80" stroke="#7A5635" stroke-width="3" stroke-linejoin="round"><path d="M18 30H56V52Q56 66 37 66T18 52Z" fill="#FFFDF8"/><path d="M56 36Q72 36 68 47T55 54" fill="none"/><ellipse cx="37" cy="30" rx="19" ry="6" fill="#C99A6B"/><path d="M30 18q-5-6 0-11M45 18q-5-6 0-11" fill="none"/></svg>' },
+    { k:'matcha', n:'Matcha latte', c:'drink', img:'', art:'<svg viewBox="0 0 80 80" stroke="#7A5635" stroke-width="3" stroke-linejoin="round"><path d="M18 30H56V52Q56 66 37 66T18 52Z" fill="#FFFDF8"/><path d="M56 36Q72 36 68 47T55 54" fill="none"/><ellipse cx="37" cy="30" rx="19" ry="6" fill="#A9C68B"/><path d="M30 18q-5-6 0-11M45 18q-5-6 0-11" fill="none"/></svg>' },
+    { k:'berry', n:'Berry milk', c:'drink', img:'', art:'<svg viewBox="0 0 80 80" stroke="#7A5635" stroke-width="3" stroke-linejoin="round"><path d="M18 30H56V52Q56 66 37 66T18 52Z" fill="#FFFDF8"/><path d="M56 36Q72 36 68 47T55 54" fill="none"/><ellipse cx="37" cy="30" rx="19" ry="6" fill="#F4B6B0"/><path d="M30 18q-5-6 0-11M45 18q-5-6 0-11" fill="none"/></svg>' },
+  ];
+  const picHtml = p => p.img ? `<img src="${p.img}" alt="${p.n}">` : p.art;
+
   async function openSongs(st){
+    const tt = '<svg class="turntable" aria-hidden="true" viewBox="0 0 260 200" fill="none" xmlns="http://www.w3.org/2000/svg"><rect y="7.46268" width="260" height="192.537" rx="28" fill="black"/><rect x="5" y="5" width="243.81" height="182.537" rx="23" fill="white" stroke-width="10" stroke="#AA9373"/><ellipse cx="95.9524" cy="96.2687" rx="75.8333" ry="75.3731" fill="#3C3C3C"/><ellipse cx="69.6317" cy="68.6685" rx="69.6317" ry="68.6685" transform="matrix(0.997869 -0.0652429 0.070124 0.997538 21.6537 32.3121)" fill="#272727"/><ellipse cx="65.338" cy="63.3741" rx="65.338" ry="63.3741" transform="matrix(0.997869 -0.0652429 0.070124 0.997538 26.3096 37.3134)" fill="black"/><ellipse cx="16.5025" cy="16.7999" rx="16.5025" ry="16.7999" transform="matrix(0.999782 -0.0208758 0.0224443 0.999748 187.255 20.0432)" fill="black"/><path d="M116.071 96.2687C116.071 93.6226 115.541 91.0025 114.511 88.5579C113.48 86.1132 111.97 83.892 110.065 82.021C108.161 80.1499 105.901 78.6658 103.413 77.6532C100.925 76.6406 98.2584 76.1194 95.5655 76.1194C92.8726 76.1194 90.2061 76.6406 87.7182 77.6532C85.2303 78.6658 82.9698 80.1499 81.0656 82.021C79.1615 83.892 77.651 86.1132 76.6205 88.5579C75.59 91.0025 75.0596 93.6226 75.0596 96.2687L95.5655 96.2687H116.071Z" fill="#ADADAD"/><ellipse cx="18.0158" cy="17.453" rx="18.0158" ry="17.453" transform="matrix(0.999796 -0.0201934 0.0232026 0.999731 193.452 130.578)" fill="#A6A6A6"/><ellipse cx="14.0566" cy="13.5539" rx="14.0566" ry="13.5539" transform="matrix(0.999796 -0.0201934 0.0232026 0.999731 197.5 134.195)" fill="black"/><ellipse cx="10.7049" cy="10.5877" rx="10.7049" ry="10.5877" transform="matrix(0.999796 -0.0201934 0.0232026 0.999731 200.94 136.891)" fill="white"/><ellipse cx="13.7763" cy="13.7967" rx="13.7763" ry="13.7967" transform="matrix(0.999782 -0.0208758 0.0224443 0.999748 190.357 22.9632)" fill="#A6A6A6"/><ellipse cx="10.7488" cy="10.7144" rx="10.7488" ry="10.7144" transform="matrix(0.999782 -0.0208758 0.0224443 0.999748 193.452 25.8219)" fill="black"/><path d="M204.286 40.2985C204.286 105.056 158.1 119.695 143.929 115.849" stroke-width="5" stroke="black"/><ellipse cx="8.18577" cy="8.3696" rx="8.18577" ry="8.3696" transform="matrix(0.999782 -0.0208758 0.0224443 0.999748 196.083 27.9537)" fill="white"/><rect x="220.536" y="65.6716" width="6.19048" height="48.5075" rx="3.09524" fill="#D9D9D9"/><rect width="24.5133" height="12.8857" rx="5" transform="matrix(0.974423 -0.224724 0.24067 0.970607 133.605 114.541)" fill="#D9D9D9"/><rect width="4.03055" height="9.2829" rx="1" transform="matrix(0.974423 -0.224724 0.24067 0.970607 135.651 122.548)" fill="#D9D9D9"/><rect width="12.9572" height="7.55668" transform="matrix(0.962134 -0.272578 0.291384 0.956606 149.345 113.98)" fill="#D9D9D9"/><ellipse cx="0.996764" cy="1.05515" rx="0.996764" ry="1.05515" transform="matrix(0.999782 -0.0208758 0.0224443 0.999748 152.44 111.982)" fill="black"/><ellipse cx="0.996764" cy="1.05515" rx="0.996764" ry="1.05515" transform="matrix(0.999782 -0.0208758 0.0224443 0.999748 148.571 112.728)" fill="black"/><ellipse cx="0.996764" cy="1.05515" rx="0.996764" ry="1.05515" transform="matrix(0.999782 -0.0208758 0.0224443 0.999748 144.702 113.474)" fill="black"/><ellipse cx="0.996764" cy="1.05515" rx="0.996764" ry="1.05515" transform="matrix(0.999782 -0.0208758 0.0224443 0.999748 140.833 114.221)" fill="black"/><ellipse cx="0.996764" cy="1.05515" rx="0.996764" ry="1.05515" transform="matrix(0.999782 -0.0208758 0.0224443 0.999748 153.214 114.967)" fill="black"/><ellipse cx="0.996764" cy="1.05515" rx="0.996764" ry="1.05515" transform="matrix(0.999782 -0.0208758 0.0224443 0.999748 149.345 115.713)" fill="black"/><ellipse cx="0.996764" cy="1.05515" rx="0.996764" ry="1.05515" transform="matrix(0.999782 -0.0208758 0.0224443 0.999748 145.476 116.46)" fill="black"/><ellipse cx="0.996764" cy="1.05515" rx="0.996764" ry="1.05515" transform="matrix(0.999782 -0.0208758 0.0224443 0.999748 141.607 117.206)" fill="black"/><ellipse cx="0.996764" cy="1.05515" rx="0.996764" ry="1.05515" transform="matrix(0.999782 -0.0208758 0.0224443 0.999748 153.988 117.952)" fill="black"/><ellipse cx="0.996764" cy="1.05515" rx="0.996764" ry="1.05515" transform="matrix(0.999782 -0.0208758 0.0224443 0.999748 150.119 118.698)" fill="black"/><ellipse cx="0.996764" cy="1.05515" rx="0.996764" ry="1.05515" transform="matrix(0.999782 -0.0208758 0.0224443 0.999748 146.25 119.445)" fill="black"/><ellipse cx="0.996764" cy="1.05515" rx="0.996764" ry="1.05515" transform="matrix(0.999782 -0.0208758 0.0224443 0.999748 142.381 120.191)" fill="black"/><rect width="1.97355" height="7.22982" transform="matrix(0.808267 -0.588816 0.64189 0.766797 202.56 139.509)" fill="black"/><path d="M75.113 95.6235C75.12 98.2695 75.6574 100.888 76.6944 103.33C77.7314 105.772 79.2477 107.99 81.1568 109.856C83.0659 111.723 85.3304 113.201 87.821 114.208C90.3116 115.214 92.9795 115.729 95.6723 115.722C98.3652 115.715 101.03 115.188 103.516 114.169C106.001 113.15 108.257 111.66 110.157 109.785C112.056 107.909 113.56 105.684 114.584 103.237C115.608 100.79 116.132 98.1683 116.125 95.5223L95.6189 95.5729L75.113 95.6235Z" fill="white"/><ellipse cx="95.9524" cy="96.2687" rx="3.09524" ry="2.98507" fill="#5D5D5D"/><ellipse cx="19.3452" cy="17.9105" rx="4.64286" ry="4.47761" fill="#5D5D5D"/><ellipse cx="19.3452" cy="17.9105" rx="3.48214" ry="3.35821" fill="#C2C2C2"/><ellipse cx="19.3452" cy="171.642" rx="4.64286" ry="4.47761" fill="#5D5D5D"/><ellipse cx="19.3452" cy="171.642" rx="3.48214" ry="3.35821" fill="#C2C2C2"/><ellipse cx="19.3452" cy="171.642" rx="4.64286" ry="4.47761" fill="#5D5D5D"/><ellipse cx="19.3452" cy="171.642" rx="3.48214" ry="3.35821" fill="#C2C2C2"/><ellipse cx="232.917" cy="171.642" rx="4.64286" ry="4.47761" fill="#5D5D5D"/><ellipse cx="232.917" cy="171.642" rx="3.48214" ry="3.35821" fill="#C2C2C2"/><ellipse cx="232.917" cy="17.9105" rx="4.64286" ry="4.47761" fill="#5D5D5D"/><ellipse cx="232.917" cy="17.9105" rx="3.48214" ry="3.35821" fill="#C2C2C2"/><ellipse cx="95.9524" cy="96.2687" rx="2.32143" ry="2.23881" fill="white"/><g class="disc"><clipPath id="lbl"><circle cx="95.95" cy="96.27" r="30"/></clipPath><circle cx="95.95" cy="96.27" r="30" fill="#F4B6B0"/><image id="cover" x="65.95" y="66.27" width="60" height="60" preserveAspectRatio="xMidYMid slice" clip-path="url(#lbl)"/><circle cx="95.95" cy="96.27" r="30" fill="none" stroke="#fff" stroke-width="2"/><circle cx="95.95" cy="96.27" r="3.5" fill="#fff" stroke="#333"/></g></svg>';
+    const wave = Array.from({length:40}, (_,i) => `<i style="height:${6 + (i*13)%22}px;animation-delay:${(i%7)*-.13}s"></i>`).join('');
     shell(st, `
-      <p class="sub">what's playing at our café? pair every song with a drink ☕</p>
       <div class="m-tabs">
-        <button class="m-tab active" data-t="list">the menu</button>
-        <button class="m-tab" data-t="add">order a song</button>
+        <button class="m-tab active" data-t="list">record player</button>
+        <button class="m-tab" data-t="add">order a song ♡</button>
       </div>
       <div class="m-panel active" data-p="list">
-        <div id="songList"><div class="empty-mini">loading…</div></div>
+        <div class="deck">
+          <div class="side">
+            ${tt}
+            <div id="now-name">pick a song ♡</div>
+            <div class="seek"><span id="tNow">0:00</span><div class="wave" id="wave">${wave}</div><span id="tEnd">0:00</span></div>
+            <div class="ctrl"><button class="flat" id="bMin" aria-label="close pop-up, keep the music">↙↗</button><button class="round" id="bPrev" aria-label="previous song">⏮</button><button class="round main" id="bPlay" aria-label="play or stop">▶</button><button class="round" id="bNext" aria-label="next song">⏭</button><button class="flat" id="bShuf" aria-label="shuffle" aria-pressed="false">🔀</button></div>
+          </div>
+          <div class="side right">
+            <h3>our albums</h3>
+            <div class="albums" id="albums"></div>
+            <div class="new-album" id="newAlbum" hidden>
+              <input type="text" id="albName" placeholder="album name" maxlength="30">
+              <label class="cover-pick">📷 album cover (optional)<input type="file" id="albCov" accept="image/*"></label>
+              <button class="m-btn" id="albSave">save album</button><span class="saved-note" id="albNote"></span>
+            </div>
+            <div class="album-head"><b id="albTitle"></b><button class="rm" id="albDel">delete album</button><button class="round go" id="albPlay" aria-label="play this album">▶</button></div>
+            <div id="songList"><div class="empty-mini">loading…</div></div>
+          </div>
+        </div>
       </div>
       <div class="m-panel" data-p="add">
-        <div class="p-form">
+        <div class="p-form ticket">
+          <h3>~ order ticket ~</h3>
           ${whoPicker()}
-          <label>song title (optional if you add a link)</label>
-          <input type="text" id="ttl" placeholder="song name">
-          <label>artist (optional)</label>
-          <input type="text" id="art" placeholder="who sings it?">
-          <label>pair it with a drink</label>
-          <select id="drk">${DRINKS.map(d => `<option value="${d.k}">${escapeHtml(d.n)}</option>`).join('')}</select>
-          <label>link (optional — spotify, youtube, anything)</label>
-          <input type="url" id="lnk" placeholder="https://…">
-          <label>why this one? (optional)</label>
-          <textarea id="why" style="min-height:70px" placeholder="it reminds me of…"></textarea>
-          <div style="margin-top:10px"><button class="m-btn" id="add">put it on the menu</button><span class="saved-note" id="status"></span></div>
+          <div class="step"><b>1</b> pick a treat</div>
+          <div class="picks">${PICS.map((p,i) => `<label class="pick"><input type="radio" name="pic" value="${p.k}" ${i===0?'checked':''}><span>${picHtml(p)}</span>${p.n}</label>`).join('')}</div>
+          <div class="step"><b>2</b> which song?</div>
+          <input type="text" id="ttl" placeholder="🎵 song name">
+          <input type="text" id="art" placeholder="🎤 who sings it?">
+          <input type="url" id="lnk" placeholder="🔗 YouTube or Spotify link">
+          <label class="cover-pick">📷 song photo (optional)<input type="file" id="cov" accept="image/*"></label>
+          <select id="alb"></select>
+          <div class="step"><b>3</b> a little note (optional)</div>
+          <textarea id="why" placeholder="💌 it reminds me of…"></textarea>
+          <button class="m-btn order" id="add">send my order 🛎️</button>
+          <div class="saved-note" id="status"></div>
         </div>
       </div>`);
     bindWho();
     bindTabs();
+    modal.classList.add('album','cafe');
 
     const KEY = 'songs';
     let songs = await loadShared(KEY, []);
+    let albums = await loadShared('cafealbums', []);
+    if(!Array.isArray(albums)) albums = [];
     applyCups(songs);
-    const listEl = modal.querySelector('#songList');
-    const status = modal.querySelector('#status');
-    const listTab = modal.querySelector('.m-tab[data-t="list"]');
+    const $ = q => modal.querySelector(q);
+    const listEl = $('#songList'), status = $('#status');
     const safeLink = u => /^https?:\/\//i.test(u || '') ? u : '';   // only real web links, never javascript:
-    const hex = n => '#' + n.toString(16).padStart(6, '0');
+    let list = 'all', current = null, shuffle = false;
+    const picOf = (s,i) => PICS.find(p => p.k === s.pic) || PICS[3 + (songs.length - 1 - i) % 3];
+    const inList = key => songs.filter(s => key === 'all' || s.album === key);
+
+    const ytId = s => { const em = toEmbed(s.link); const m = em && em.src.match(/youtube\.com\/embed\/([\w-]{11})/); return m ? m[1] : ''; };
+    const coverOf = s => s.cover || (ytId(s) ? `https://img.youtube.com/vi/${ytId(s)}/hqdefault.jpg` : '');
+    const clock = n => `${Math.floor(n/60)}:${String(Math.floor(n%60)).padStart(2,'0')}`;
+    function sync(){
+      const on = songs.find(s => songId(s) === playingId);
+      if(on) current = on;
+      const has = current && songs.includes(current);
+      const going = !!on && yt.state !== 2 && yt.state !== 0;
+      $('.deck').classList.toggle('spin', going);
+      $('#bPlay').textContent = going ? '⏸' : '▶';
+      $('#now-name').textContent = has ? current.title : 'pick a song ♡';
+      $('#cover').setAttribute('href', has ? coverOf(current) : '');
+      $('#tNow').textContent = on ? clock(yt.t) : '0:00';
+      $('#tEnd').textContent = on && yt.d ? clock(yt.d) : '0:00';
+      const part = on && yt.d ? yt.t / yt.d : 0;
+      modal.querySelectorAll('#wave i').forEach((bar,i,all) => bar.classList.toggle('ahead', i / all.length >= part));
+    }
+    onDeck = ended => { if(!modal.querySelector('.deck')) return; if(ended) skip(1); else sync(); };
+    function play(song){
+      if(!song) return;
+      current = song;
+      const em = toEmbed(song.link);
+      if(em) playSong(song, em);
+      else { stopSong(); if(safeLink(song.link)) window.open(song.link, '_blank', 'noopener'); }
+      sync();
+    }
+    function skip(step){
+      const q = inList(list).filter(s => toEmbed(s.link));
+      if(!q.length) return;
+      const at = q.indexOf(current);
+      if(shuffle && q.length > 1){
+        const others = q.filter(x => x !== current);
+        return play(others[Math.floor(Math.random() * others.length)]);
+      }
+      play(q[at < 0 ? 0 : (at + step + q.length) % q.length]);
+    }
+    $('#bPrev').addEventListener('click', () => skip(-1));
+    $('#bNext').addEventListener('click', () => skip(1));
+    $('#bPlay').addEventListener('click', () => {
+      if(playingId && ytReady()){ ytSend(yt.state === 2 || yt.state === 0 ? 'playVideo' : 'pauseVideo'); }
+      else if(playingId){ stopSong(); sync(); }
+      else if(current && songs.includes(current)) play(current);
+      else skip(1);
+    });
+    document.getElementById('nowStop').addEventListener('click', () => { if(modal.querySelector('.deck')) sync(); });
+
+    $('#bMin').addEventListener('click', closeModal);
+    $('#bShuf').addEventListener('click', e => { shuffle = !shuffle; e.currentTarget.setAttribute('aria-pressed', shuffle); });
+    $('#wave').addEventListener('click', e => {
+      if(!playingId || !yt.d) return;
+      const r = e.currentTarget.getBoundingClientRect();
+      ytSend('seekTo', [yt.d * (e.clientX - r.left) / r.width, true]);
+    });
+
+    const options = sel => '<option value="">no album</option>' + albums.map(a => `<option value="${a.id}" ${a.id===sel?'selected':''}>${escapeHtml(a.name)}</option>`).join('');
+    $('#albSave').addEventListener('click', async () => {
+      const name = $('#albName').value.trim(), note = $('#albNote');
+      if(!name){ note.textContent = 'give it a name'; return; }
+      const file = $('#albCov').files[0];
+      const album = { id:'a' + Date.now(), name, cover: file ? await fileToDataUrl(file, 240) : '' };
+      albums.push(album);
+      if(!await saveShared('cafealbums', albums)){ albums.pop(); note.textContent = `couldn't save (${saveError})`; return; }
+      $('#albName').value = ''; $('#albCov').value = ''; note.textContent = ''; $('#newAlbum').hidden = true;
+      list = album.id; render();
+    });
+    armDelete($('#albDel'), async () => {
+      albums = albums.filter(a => a.id !== list);
+      list = 'all'; render();
+      await saveShared('cafealbums', albums);   // the songs stay, they just have no album now
+    });
+    $('#albPlay').addEventListener('click', () => { const q = inList(list); play(q.find(s => toEmbed(s.link)) || q[0]); });
 
     function render(){
-      listTab.textContent = 'the menu' + (songs.length ? ` (${songs.length})` : '');
-      if(!songs.length){
-        listEl.innerHTML = '<div class="empty-mini">the menu is empty — order the first song ☕<button class="m-btn" id="goAdd">order a song</button></div>';
-        listEl.querySelector('#goAdd').addEventListener('click', () => showTab('add'));
-        return;
-      }
-      listEl.innerHTML = songs.map((s,i) => {
-        const href = safeLink(s.link);
-        const d = drinkOf(s.drink);
-        return `<div class="song" style="--lab:${hex(cupColor(s.by))};--drink:${hex(d.c)}">
-          <div class="cupdot"></div>
-          <div class="info">
-            <div class="ttl">${escapeHtml(s.title)}</div>
-            ${s.artist ? `<div class="art">${escapeHtml(s.artist)}</div>` : ''}
-            <div class="drink">☕ ${escapeHtml(d.n)}</div>
-            ${s.why ? `<div class="why">${escapeHtml(s.why)}</div>` : ''}
-            <div class="meta">ordered by ${escapeHtml(s.by)} · ${escapeHtml(fmt(s.at))}</div>
-          </div>
-          ${href ? `<button class="m-btn play" data-i="${i}">▶ play</button>` : ''}
-          <button class="rm" data-i="${i}">✕</button>
-        </div>`;
-      }).join('');
-      listEl.querySelectorAll('.play').forEach(b => b.addEventListener('click', () => {
-        const song = songs[Number(b.dataset.i)];
-        if(songId(song) === playingId){ stopSong(); return; }
-        const em = toEmbed(song.link);
-        if(!em){ window.open(safeLink(song.link), '_blank', 'noopener'); return; }
-        playSong(song, em);
+      const tile = (id, name, cover, count) => `<button class="tile ${list===id?'on':''}" data-k="${id}"><span>${cover}</span><b>${escapeHtml(name)}</b><small>${count} song${count===1?'':'s'}</small></button>`;
+      const img = src => `<img src="${escapeHtml(src)}" alt="">`;
+      $('#albums').innerHTML = tile('all', 'all songs', PICS[3].art, songs.length)
+        + albums.map(a => {
+            const inside = inList(a.id), first = inside.find(coverOf);
+            return tile(a.id, a.name, a.cover ? img(a.cover) : first ? img(coverOf(first)) : PICS[0].art, inside.length);
+          }).join('')
+        + tile('new', 'new album', '＋', 0).replace('<small>0 songs</small>', '');
+      modal.querySelectorAll('.tile').forEach(t => t.addEventListener('click', () => {
+        if(t.dataset.k === 'new'){ $('#newAlbum').hidden = !$('#newAlbum').hidden; return; }
+        list = t.dataset.k; render();
       }));
-      listEl.querySelectorAll('.play').forEach(b => { b.dataset.id = songId(songs[Number(b.dataset.i)]); });
-      markPlaying();
+      const open = albums.find(a => a.id === list);
+      $('#albTitle').textContent = open ? open.name : 'all songs';
+      $('#albDel').hidden = !open;
+      $('#alb').innerHTML = options(open ? open.id : '');
+      listEl.innerHTML = songs.map((s,i) => {
+        const pic = picOf(s,i);
+        if(list !== 'all' && s.album !== list) return '';
+        return `<div class="song"><span class="thumb">${picHtml(pic)}</span>
+          <button class="info" data-i="${i}"><b>${escapeHtml(s.title)}</b><small>${escapeHtml([s.artist, s.by].filter(Boolean).join(' · '))}</small>${s.why ? `<em>${escapeHtml(s.why)}</em>` : ''}</button>
+          ${albums.length ? `<select class="move" data-i="${i}" aria-label="album">${options(s.album)}</select>` : ''}
+          <button class="rm" data-i="${i}">✕</button></div>`;
+      }).join('') || '<div class="empty-mini">no songs here yet, order one ☕</div>';
+      listEl.querySelectorAll('.move').forEach(m => m.addEventListener('change', async () => {
+        songs[Number(m.dataset.i)].album = m.value; render(); await saveShared(KEY, songs);
+      }));
+      listEl.querySelectorAll('.info').forEach(b => b.addEventListener('click', () => play(songs[Number(b.dataset.i)])));
       listEl.querySelectorAll('.rm').forEach(b => armDelete(b, async () => {
         const i = Number(b.dataset.i);
         if(songId(songs[i]) === playingId) stopSong();
         songs.splice(i, 1); render(); applyCups(songs); await saveShared(KEY, songs);
       }));
+      sync();
     }
     render();
 
-    modal.querySelector('#add').addEventListener('click', async () => {
-      let title = modal.querySelector('#ttl').value.trim();
-      const artist = modal.querySelector('#art').value.trim();
-      const drink = drinkOf(modal.querySelector('#drk').value).k;
-      let link = modal.querySelector('#lnk').value.trim();
-      const why = modal.querySelector('#why').value.trim();
+    $('#add').addEventListener('click', async () => {
+      let title = $('#ttl').value.trim();
+      const artist = $('#art').value.trim();
+      const pic = $('input[name=pic]:checked').value;
+      const drink = DRINKS[PICS.findIndex(p => p.k === pic) % DRINKS.length].k;   // colour of the cup on the island
+      let link = $('#lnk').value.trim();
+      const why = $('#why').value.trim();
+      const album = $('#alb').value;
       if(!title && !link){ status.textContent = 'add a song name or a link'; return; }
       if(link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
-      if(!title) title = /youtu\.?be/i.test(link) ? 'a song from YouTube' : /spotify/i.test(link) ? 'a song from Spotify' : /archive\.org/i.test(link) ? 'a song from the Internet Archive' : 'a song for you';
-      songs.unshift({ title, artist, drink, link, why, by:me, at:isoToday() });
+      if(!title) title = /youtu\.?be/i.test(link) ? 'a song from YouTube' : /spotify/i.test(link) ? 'a song from Spotify' : 'a song for you';
+      const file = $('#cov').files[0];
+      const cover = file ? await fileToDataUrl(file, 240) : '';
+      songs.unshift({ title, artist, drink, pic, cover, album, link, why, by:me, at:isoToday() });
       const ok = await saveShared(KEY, songs);
       if(!ok){ songs.shift(); status.textContent = "couldn't save — try again"; return; }
+      list = album || 'all';
       render();
       applyCups(songs);
-      ['#ttl','#art','#lnk','#why'].forEach(sel => { modal.querySelector(sel).value = ''; });
+      ['#ttl','#art','#lnk','#why','#cov'].forEach(sel => { $(sel).value = ''; });
       status.textContent = '';
       showTab('list');
     });
@@ -2361,48 +2702,89 @@ function toEmbed(u){
 
   // ================= STATION 4: COUNTDOWN =================
   async function openCountdown(st){
-    shell(st, `<div id="cd"><div class="empty-mini">loading…</div></div>`);
-    const KEY = 'countdown';
-    let d = await loadShared(KEY, { meetLabel:'', meetDate:'', sinceDate:'' });
-    const cd = modal.querySelector('#cd');
+    shell(st, `
+      <div class="m-tabs">
+        <button class="m-tab active" data-t="box">mailbox 📮</button>
+        <button class="m-tab" data-t="write">write a letter ♡</button>
+      </div>
+      <div class="m-panel active" data-p="box">
+        <div id="reader"></div>
+        <div class="envs" id="envs"><div class="empty-mini">loading…</div></div>
+      </div>
+      <div class="m-panel" data-p="write">
+        <div class="p-form paper">
+          ${whoPicker()}
+          <label>title on the envelope</label>
+          <input type="text" id="lt" maxlength="40" placeholder="open on our anniversary">
+          <label>your letter</label>
+          <textarea id="lb" placeholder="hi love, by the time you read this…"></textarea>
+          <label>can be opened on</label>
+          <input type="date" id="ld" min="${isoToday()}">
+          <label class="cover-pick">📷 put a photo inside (optional)<input type="file" id="lp" accept="image/*"></label>
+          <button class="m-btn order" id="send">seal &amp; send 💌</button>
+          <div class="saved-note" id="status"></div>
+        </div>
+      </div>`);
+    bindWho();
+    bindTabs();
+    modal.classList.add('album','mail');
 
+    const KEY = 'letters';
+    let letters = await loadShared(KEY, []);
+    if(!Array.isArray(letters)) letters = [];
+    const $ = q => modal.querySelector(q);
+
+    function read(l){
+      $('#reader').innerHTML = `<div class="paper letter">
+        <h3>${escapeHtml(l.title)}</h3>
+        <p>${escapeHtml(l.body)}</p>
+        ${l.photo ? `<img src="${escapeHtml(l.photo)}" alt="photo in the letter">` : ''}
+        <small>love, ${escapeHtml(l.by)} · written ${escapeHtml(fmt(l.at))}</small>
+        <button class="m-btn" id="fold">fold it back</button></div>`;
+      $('#fold').addEventListener('click', () => { $('#reader').innerHTML = ''; });
+      $('#reader').scrollIntoView({ behavior:'smooth', block:'nearest' });
+    }
     function render(){
       const today = isoToday();
-      let meet = '<div class="big"><div class="lbl">no meet-up date set yet</div></div>';
-      if(d.meetDate){
-        const n = daysBetween(today, d.meetDate);
-        const label = escapeHtml(d.meetLabel || 'we meet');
-        if(n > 0) meet = `<div class="big"><div class="num">${n}</div><div class="lbl">day${n===1?'':'s'} until ${label}</div></div>`;
-        else if(n === 0) meet = `<div class="big"><div class="num">today!</div><div class="lbl">${label}</div></div>`;
-        else meet = `<div class="big"><div class="lbl">${label} was ${-n} day${n===-1?'':'s'} ago — set the next one 💛</div></div>`;
-      }
-      let together = '';
-      if(d.sinceDate){
-        const n = daysBetween(d.sinceDate, today);
-        if(n >= 0) together = `<div class="big"><div class="num">${n}</div><div class="lbl">days together</div></div>`;
-      }
-      cd.innerHTML = `${meet}${together}
-        <div class="p-form">
-          <label>next meet-up — what is it?</label>
-          <input type="text" id="lab" value="${escapeHtml(d.meetLabel)}" placeholder="seeing each other in taiwan">
-          <label>next meet-up — date</label>
-          <input type="date" id="md" value="${escapeHtml(d.meetDate)}">
-          <label>together since</label>
-          <input type="date" id="sd" value="${escapeHtml(d.sinceDate)}">
-          <div style="margin-top:10px"><button class="m-btn" id="save">save</button><span class="saved-note" id="status"></span></div>
+      if(!letters.length){ $('#envs').innerHTML = '<div class="empty-mini">no letters yet, write the first one 💌</div>'; return; }
+      $('#envs').innerHTML = letters.map((l,i) => ({l,i})).sort((a,b) => a.l.openAt.localeCompare(b.l.openAt)).map(({l,i}) => {
+        const days = daysBetween(today, l.openAt), ready = days <= 0;
+        return `<div class="env ${ready?'ready':'locked'}">
+          <button class="open" data-i="${i}"><span class="flap"></span><span class="seal">${ready?'♡':'🔒'}</span></button>
+          <b>${escapeHtml(l.title)}</b>
+          <small>from ${escapeHtml(l.by)}</small>
+          <small class="when">${ready ? (l.opened ? 'opened ♡' : 'ready to open!') : `${days} day${days===1?'':'s'} left · ${escapeHtml(fmt(l.openAt))}`}</small>
+          ${l.by === me ? `<button class="rm" data-i="${i}">✕</button>` : ''}
         </div>`;
-      cd.querySelector('#save').addEventListener('click', async () => {
-        d = {
-          meetLabel: cd.querySelector('#lab').value.trim(),
-          meetDate:  cd.querySelector('#md').value,
-          sinceDate: cd.querySelector('#sd').value
-        };
-        const ok = await saveShared(KEY, d);
-        render();
-        cd.querySelector('#status').textContent = ok ? 'saved ✓' : "couldn't save — try again";
-      });
+      }).join('');
+      modal.querySelectorAll('.env .open').forEach(b => b.addEventListener('click', async () => {
+        const l = letters[Number(b.dataset.i)];
+        if(daysBetween(isoToday(), l.openAt) > 0){
+          const env = b.parentElement;
+          env.classList.remove('shake'); void env.offsetWidth; env.classList.add('shake');
+          return;
+        }
+        read(l);
+        if(!l.opened && l.by !== me){ l.opened = true; render(); await saveShared(KEY, letters); }
+      }));
+      modal.querySelectorAll('.env .rm').forEach(b => armDelete(b, async () => {
+        letters.splice(Number(b.dataset.i), 1); $('#reader').innerHTML = ''; render(); await saveShared(KEY, letters);
+      }));
     }
     render();
+
+    $('#send').addEventListener('click', async () => {
+      const title = $('#lt').value.trim(), body = $('#lb').value.trim(), openAt = $('#ld').value, status = $('#status');
+      if(!title || !body || !openAt){ status.textContent = 'add a title, a letter and a date'; return; }
+      const file = $('#lp').files[0];
+      const photo = file ? await fileToDataUrl(file) : '';
+      letters.push({ title, body, openAt, photo, by:me, at:isoToday(), opened:false });
+      if(!await saveShared(KEY, letters)){ letters.pop(); status.textContent = `couldn't save (${saveError})`; return; }
+      ['#lt','#lb','#ld','#lp'].forEach(q => { $(q).value = ''; });
+      status.textContent = '';
+      render();
+      showTab('box');
+    });
   }
 
   // ================= START =================
@@ -2414,6 +2796,7 @@ function toEmbed(u){
   function init(){
     refreshPill();
     refreshLiving();
+    loadLove();
     if(needIdentity){
       whoOverlay.classList.add('show');
       whoOverlay.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
@@ -2421,12 +2804,13 @@ function toEmbed(u){
         whoOverlay.classList.remove('show');
         refreshPill();
         startPresence();
+        loadLove();
       }));
     } else {
       startPresence();
     }
     // pick up whatever the other person added / where they went
-    setInterval(() => { refreshLiving(); loadPresence(); }, 20000);
+    setInterval(() => { refreshLiving(); loadPresence(); loadLove(); }, 20000);
     // keep the "2h ago" text fresh
     setInterval(renderPresenceLabels, 30000);
   }
