@@ -308,6 +308,43 @@
     .label .sub{ display:block; font-size:.65rem; padding:2px 8px; }
     .label .pres.show{ font-size:.6rem; }
   }
+  /* ---- Our Photos: cute album ---- */
+  .modal.album{ background:#FFF6E3; border:4px solid #7A5635; border-radius:28px; max-width:880px; height:min(680px, 92vh); }
+  .album h2{ font-size:2.3rem; }
+  .album .close{ width:40px; height:40px; border-radius:50%; background:#E9897E; color:#fff; border:3px solid #7A5635; box-shadow:0 4px 0 #7A5635; font-weight:700; }
+  .album .m-btn, .album .who button, .album .pg{ border:2.5px solid #7A5635; box-shadow:0 4px 0 #7A5635; }
+  .album .m-btn:active, .album .who button:active, .album .pg:active{ transform:translateY(3px); box-shadow:0 1px 0 #7A5635; }
+  .album .who{ gap:10px; margin-bottom:12px; }
+  .album .who button.on{ background:#F5C45E; }
+  .album #add{ background:#C9E4B4; margin-bottom:4px; }
+  .album .sw{ margin-bottom:14px !important; }
+  .album .book{ background:#E9DCC3; border-radius:20px; padding:14px 16px 18px; }
+  .album input[type=file]::file-selector-button{ background:#F5C45E; border:2px solid #7A5635; border-radius:12px; padding:3px 10px; margin-right:8px; font-weight:700; color:#3a2c14; cursor:pointer; }
+  .album .page-title{ display:none; font-family:'Caveat',cursive; font-size:1.5rem; text-align:center; margin:0 0 12px; padding-bottom:4px; border-bottom:2px solid #b7a488; }
+  .album .photo-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px 10px; }
+  .album .empty-mini{ border-color:#b7a488; }
+  .album .polaroid{ border:2px solid #7A5635; border-radius:8px; }
+  .album .polaroid::before{ content:''; position:absolute; top:-8px; left:50%; width:42px; height:15px; margin-left:-21px; background:rgba(245,196,94,.75); }
+  .album .pager{ justify-content:center; align-items:center; gap:14px; margin-top:16px; font-size:.8rem; }
+  .album .pg{ width:36px; height:36px; border-radius:50%; background:#C9E4B4; color:#3a2c14; cursor:pointer; }
+  .album .pg:disabled{ opacity:.4; cursor:default; }
+  .album .deco{ pointer-events:none; }
+  .album .cloud{ position:absolute; top:22px; right:88px; width:66px; }
+  .album .decos{ display:flex; justify-content:flex-end; align-items:flex-end; gap:4px; }
+  .album .bunny{ width:50px; } .album .heart{ width:24px; }
+  @media (min-width:701px) and (min-height:501px){
+    .album .book{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); }
+    .album .m-tabs{ display:none; }
+    .album .m-panel{ display:block; grid-row:1; }
+    .album .m-panel[data-p=add]{ grid-column:1; padding-right:18px; border-right:2px dashed #b7a488; }
+    .album .m-panel[data-p=gallery]{ grid-column:2; padding-left:18px; }
+    .album .page-title{ display:block; }
+  }
+  @media (max-width:600px){
+    .modal.album{ max-width:100%; height:92dvh; border-radius:24px 24px 0 0; border-bottom:none; }
+    .album .photo-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .album .cloud{ right:66px; top:20px; width:50px; }
+  }
 </style>
 </head>
 <body>
@@ -1974,6 +2011,7 @@ function toEmbed(u){
     const sw = st.id === 'photos' ? `<div class="sw" style="display:flex;gap:8px;margin:10px 0 4px">
         <button class="m-btn" data-sw="photos" style="${st.mode === 'bucket' ? 'opacity:.5' : ''}">📷 our photos</button>
         <button class="m-btn" data-sw="bucket" style="${st.mode === 'bucket' ? '' : 'opacity:.5'}">🏮 bucket list</button></div>` : '';
+    modal.classList.remove('album');
     modal.innerHTML = `<button class="close" id="mClose">✕</button><h2>${escapeHtml(st.title)}</h2><p class="sub">${escapeHtml(st.tag)}</p>${sw}${inner}`;
     modal.querySelectorAll('.sw [data-sw]').forEach(b => b.addEventListener('click', () => {
       if(b.dataset.sw === 'bucket') openBucket({ ...st, mode:'bucket', title:'Our Bucket List' });
@@ -2082,15 +2120,20 @@ function toEmbed(u){
 
   async function openPhotos(st){
     shell(st, `
+      <svg class="deco cloud" viewBox="0 0 72 44" aria-hidden="true"><path d="M17 40C1 40 0 20 16 20C16 4 41 0 46 16C58 10 72 22 66 32C63 38 58 40 52 40Z" fill="#FFFDF8" stroke="#7A5635" stroke-width="3" stroke-linejoin="round"/></svg>
+      <div class="book">
       <div class="m-tabs">
         <button class="m-tab active" data-t="gallery">gallery</button>
         <button class="m-tab" data-t="add">add photos</button>
       </div>
       <div class="m-panel active" data-p="gallery">
+        <h3 class="page-title" id="gTitle">Gallery</h3>
         <div class="photo-grid" id="grid"><div class="empty-mini">loading…</div></div>
+        <div class="pager" id="pager"><button class="pg" id="prev" aria-label="previous page">◀</button><span id="pno"></span><button class="pg" id="next" aria-label="next page">▶</button></div>
       </div>
       <div class="m-panel" data-p="add">
         <div class="p-form">
+          <h3 class="page-title">add photos</h3>
           ${whoPicker()}
           <label>add photos from your device (you can pick several)</label>
           <input type="file" id="file" accept="image/*" multiple>
@@ -2099,8 +2142,11 @@ function toEmbed(u){
           <label>caption (optional)</label>
           <input type="text" id="cap" placeholder="what's this one?">
           <div style="margin-top:12px"><button class="m-btn" id="add">add</button><span class="saved-note" id="status"></span></div>
+          <div class="decos"><svg class="deco bunny" viewBox="0 0 64 76" aria-hidden="true" fill="#FFFDF8" stroke="#7A5635" stroke-width="3"><ellipse cx="21" cy="21" rx="8" ry="18"/><ellipse cx="43" cy="21" rx="8" ry="18"/><ellipse cx="32" cy="52" rx="27" ry="21"/><circle cx="22" cy="49" r="2.5" fill="#7A5635"/><circle cx="42" cy="49" r="2.5" fill="#7A5635"/><path d="M28 56Q32 60 36 56" fill="none" stroke-linecap="round"/></svg><svg class="deco heart" viewBox="0 0 44 40" aria-hidden="true"><path d="M22 36C8 27 3 20 3 13C3 7 7 3 13 3C17 3 20 5 22 9C24 5 27 3 31 3C37 3 41 7 41 13C41 20 36 27 22 36Z" fill="#E9897E" stroke="#7A5635" stroke-width="3" stroke-linejoin="round"/></svg></div>
         </div>
+      </div>
       </div>`);
+    modal.classList.add('album');
     bindWho();
     bindTabs();
 
@@ -2111,20 +2157,31 @@ function toEmbed(u){
     const status = modal.querySelector('#status');
     const galleryTab = modal.querySelector('.m-tab[data-t="gallery"]');
 
+    const PER = 9;
+    let page = 0;
+    modal.querySelector('#prev').addEventListener('click', () => { page--; render(); });
+    modal.querySelector('#next').addEventListener('click', () => { page++; render(); });
     function render(){
+      const pages = Math.max(1, Math.ceil(photos.length / PER));
+      page = Math.max(0, Math.min(page, pages - 1));
+      modal.querySelector('#gTitle').textContent = 'Gallery' + (photos.length ? ` (${photos.length})` : '');
+      modal.querySelector('#pager').style.display = pages > 1 ? 'flex' : 'none';
+      modal.querySelector('#pno').textContent = `${page+1} / ${pages}`;
+      modal.querySelector('#prev').disabled = page === 0;
+      modal.querySelector('#next').disabled = page === pages - 1;
       galleryTab.textContent = 'gallery' + (photos.length ? ` (${photos.length})` : '');
       if(!photos.length){
         grid.innerHTML = '<div class="empty-mini">no photos yet<button class="m-btn" id="goAdd">add the first one</button></div>';
         grid.querySelector('#goAdd').addEventListener('click', () => showTab('add'));
         return;
       }
-      grid.innerHTML = photos.map((p,i) => `
+      grid.innerHTML = photos.slice(page*PER, (page+1)*PER).map((p,n) => { const i = page*PER + n; return `
         <div class="polaroid" data-i="${i}">
           <button class="rm" data-i="${i}">✕</button>
           <img src="${escapeHtml(p.src)}" onerror="this.style.opacity=.2">
           <div class="cap">${escapeHtml(p.caption||'')}</div>
           <div class="by">${escapeHtml(p.by||'')} · ${escapeHtml(p.date||'')}</div>
-        </div>`).join('');
+        </div>`; }).join('');
       grid.querySelectorAll('.polaroid').forEach(el => el.addEventListener('click', () => openViewer(photos, Number(el.dataset.i))));
       grid.querySelectorAll('.rm').forEach(b => armDelete(b, async () => {
         photos.splice(Number(b.dataset.i), 1); render(); applyPhotos(photos); await saveShared(KEY, photos);
@@ -2146,7 +2203,7 @@ function toEmbed(u){
       photos.unshift(...added);
       const ok = await saveShared(KEY, photos);
       if(!ok){ photos.splice(0, added.length); status.textContent = "couldn't save — try again"; return; }
-      render();
+      page = 0; render();
       applyPhotos(photos);
       modal.querySelector('#file').value = ''; modal.querySelector('#url').value = ''; modal.querySelector('#cap').value = '';
       status.textContent = '';
