@@ -490,6 +490,11 @@
   #missPop span{ display:block; font-size:3rem; animation:beat 1s ease-in-out infinite; }
   #missPop small{ display:block; font:400 .7rem 'Nunito',sans-serif; opacity:.6; }
   @keyframes beat{ 50%{ transform:scale(1.2); } }
+  .now .now-bar{ cursor:move; touch-action:none; user-select:none; gap:8px; }
+  .now .now-bar #nowTitle{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #nowFold{ background:none; border:none; font-size:1.2rem; cursor:pointer; color:inherit; padding:4px 8px; }
+  .now.min #nowBox{ height:0; overflow:hidden; }
+  .mail .voice{ margin:10px 0 14px; } .mail audio{ display:block; width:100%; margin:10px 0; } .mail audio[hidden]{ display:none; }
 </style>
 </head>
 <body>
@@ -519,7 +524,7 @@
 </div>
 
 <div class="now" id="now" hidden>
-  <div class="now-bar"><span id="nowTitle"></span><button class="m-btn" id="nowStop">■ stop</button></div>
+  <div class="now-bar"><button id="nowFold" aria-label="fold the player" aria-expanded="true">▾</button><span id="nowTitle"></span><button class="m-btn" id="nowStop">■ stop</button></div>
   <div id="nowBox"></div>
 </div>
 
@@ -735,7 +740,7 @@ function duck(on){
   // Hosting outside Claude? Paste a Firebase Realtime Database URL here so you both share data
   // across devices, e.g. 'https://your-project-default-rtdb.firebaseio.com' (no trailing slash).
   // Empty = uses Claude's shared storage if available, otherwise this-device-only localStorage.
-  const FIREBASE_URL = 'https://memory-island-89fc6-default-rtdb.asia-southeast1.firebasedatabase.app/island/YOUR-SECRET';
+const FIREBASE_URL = 'https://memory-island-89fc6-default-rtdb.asia-southeast1.firebasedatabase.app/island/YOUR-SECRET';
 
   async function loadShared(key, fallback){
     try{
@@ -2177,6 +2182,31 @@ function toEmbed(u){
     markPlaying();
   }
   document.getElementById('nowStop').addEventListener('click', stopSong);
+  {
+    const box = document.getElementById('now'), bar = box.querySelector('.now-bar'), fold = document.getElementById('nowFold');
+    let grab = null;
+    function moveTo(x, y){
+      box.style.left = Math.max(4, Math.min(x, innerWidth - box.offsetWidth - 4)) + 'px';
+      box.style.top = Math.max(4, Math.min(y, innerHeight - box.offsetHeight - 4)) + 'px';
+      box.style.right = box.style.bottom = 'auto';
+    }
+    bar.addEventListener('pointerdown', e => {
+      if(e.target.closest('button')) return;
+      const r = box.getBoundingClientRect();
+      grab = { x: e.clientX - r.left, y: e.clientY - r.top };
+      box.style.width = r.width + 'px';
+      bar.setPointerCapture(e.pointerId);
+    });
+    bar.addEventListener('pointermove', e => { if(grab) moveTo(e.clientX - grab.x, e.clientY - grab.y); });
+    ['pointerup','pointercancel'].forEach(n => bar.addEventListener(n, () => { grab = null; }));
+    fold.addEventListener('click', () => {
+      const min = box.classList.toggle('min');
+      fold.textContent = min ? '▸' : '▾';
+      fold.setAttribute('aria-expanded', !min);
+      if(box.style.top) moveTo(parseFloat(box.style.left), parseFloat(box.style.top));
+    });
+    addEventListener('resize', () => { if(box.style.top && !box.hidden) moveTo(parseFloat(box.style.left), parseFloat(box.style.top)); });
+  }
   function closeModal(){
     modalBack.classList.remove('show');
     Sound.sfx('close');
@@ -2721,6 +2751,13 @@ function toEmbed(u){
           <label>can be opened on</label>
           <input type="date" id="ld" min="${isoToday()}">
           <label class="cover-pick">📷 put a photo inside (optional)<input type="file" id="lp" accept="image/*"></label>
+          <div class="voice">
+            <label>🎙️ add your voice (optional)</label>
+            <button class="m-btn" id="rec" type="button">● record</button> <span class="saved-note" id="recNote"></span>
+            <label class="cover-pick">or upload an mp3<input type="file" id="mp3" accept="audio/*"></label>
+            <audio id="preview" controls hidden></audio>
+            <button class="m-btn" id="dropVoice" type="button" hidden>remove voice</button>
+          </div>
           <button class="m-btn order" id="send">seal &amp; send 💌</button>
           <div class="saved-note" id="status"></div>
         </div>
@@ -2738,6 +2775,7 @@ function toEmbed(u){
       $('#reader').innerHTML = `<div class="paper letter">
         <h3>${escapeHtml(l.title)}</h3>
         <p>${escapeHtml(l.body)}</p>
+        ${l.voice ? `<audio controls src="${escapeHtml(l.voice)}"></audio>` : ''}
         ${l.photo ? `<img src="${escapeHtml(l.photo)}" alt="photo in the letter">` : ''}
         <small>love, ${escapeHtml(l.by)} · written ${escapeHtml(fmt(l.at))}</small>
         <button class="m-btn" id="fold">fold it back</button></div>`;
@@ -2773,14 +2811,56 @@ function toEmbed(u){
     }
     render();
 
+    let voice = '', recorder = null;
+    const note = t => { $('#recNote').textContent = t; };
+    const asDataUrl = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
+    function setVoice(v){
+      voice = v;
+      $('#preview').hidden = $('#dropVoice').hidden = !v;
+      if(v) $('#preview').src = v; else $('#preview').removeAttribute('src');
+    }
+    $('#rec').addEventListener('click', async () => {
+      const btn = $('#rec');
+      if(recorder){ recorder.stop(); return; }
+      let stream;
+      try{ stream = await navigator.mediaDevices.getUserMedia({ audio:true }); recorder = new MediaRecorder(stream, { audioBitsPerSecond: 32000 }); }
+      catch(e){ if(stream) stream.getTracks().forEach(t => t.stop()); note('microphone not available, check permission'); return; }
+      const parts = [], began = Date.now();
+      const tick = setInterval(() => {
+        const sec = Math.round((Date.now() - began) / 1000);
+        note(`recording ${sec}s / 60s`);
+        if(!btn.isConnected || !modalBack.classList.contains('show') || sec >= 60){ if(recorder) recorder.stop(); }
+      }, 500);
+      recorder.ondataavailable = e => parts.push(e.data);
+      recorder.onstop = async () => {
+        clearInterval(tick);
+        stream.getTracks().forEach(t => t.stop());
+        const type = recorder.mimeType; recorder = null;
+        btn.textContent = '● record again';
+        setVoice(await asDataUrl(new Blob(parts, { type })));
+        note('recorded ♡');
+      };
+      recorder.start();
+      btn.textContent = '■ stop recording';
+    });
+    $('#mp3').addEventListener('change', async e => {
+      const f = e.target.files[0];
+      if(!f) return;
+      if(f.size > 2 * 1024 * 1024){ note('that file is over 2 MB'); e.target.value = ''; return; }
+      setVoice(await asDataUrl(f)); note('added ♡');
+    });
+    $('#dropVoice').addEventListener('click', () => { setVoice(''); $('#mp3').value = ''; note(''); });
+
     $('#send').addEventListener('click', async () => {
+      if(recorder){ $('#status').textContent = 'stop the recording first'; return; }
       const title = $('#lt').value.trim(), body = $('#lb').value.trim(), openAt = $('#ld').value, status = $('#status');
       if(!title || !body || !openAt){ status.textContent = 'add a title, a letter and a date'; return; }
       const file = $('#lp').files[0];
       const photo = file ? await fileToDataUrl(file) : '';
-      letters.push({ title, body, openAt, photo, by:me, at:isoToday(), opened:false });
+      letters.push({ title, body, openAt, photo, voice, by:me, at:isoToday(), opened:false });
       if(!await saveShared(KEY, letters)){ letters.pop(); status.textContent = `couldn't save (${saveError})`; return; }
-      ['#lt','#lb','#ld','#lp'].forEach(q => { $(q).value = ''; });
+      ['#lt','#lb','#ld','#lp','#mp3'].forEach(q => { $(q).value = ''; });
+      setVoice(''); note('');
       status.textContent = '';
       render();
       showTab('box');
