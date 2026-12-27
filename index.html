@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -531,40 +531,49 @@
     .cafe .deck{ grid-template-columns:1fr; } .cafe .side{ padding:0; }
     .cafe .side.right{ padding:18px 0 0; margin-top:16px; border-left:none; border-top:2px dashed #b7a488; }
   }
-  /* ---- phone: bottom menu and bigger things to tap ---- */
+  /* ---- no blue highlight or selecting, except where you type ---- */
+  *{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
+  input, textarea{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
+  img{ -webkit-user-drag:none; }
+  /* ---- phone layout ---- */
+  html, body{ touch-action:pan-x pan-y; }
   #dock{ display:none; }
-  @media (max-width:700px){
-    #dock{ display:grid; grid-template-columns:repeat(6,1fr); gap:2px; position:fixed; left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom, 0px)); z-index:27; background:#FFF6E3; border:3px solid #7A5635; border-radius:22px; padding:6px 4px; }
-    #dock button{ position:relative; min-width:0; min-height:58px; background:none; border:none; border-radius:14px; padding:0; color:#4a3522; font:700 .75rem 'Nunito',sans-serif; cursor:pointer; }
-    #dock button:active{ background:#F5C45E; }
-    #dock span{ display:block; font-size:1.6rem; line-height:1.3; }
-    #dock .dot::after{ content:''; position:absolute; top:4px; right:8px; width:11px; height:11px; border-radius:50%; background:#E0574A; border:2px solid #FFF6E3; }
-    #love, body.playing #love{ display:none; left:8px; right:8px; bottom:calc(92px + env(safe-area-inset-bottom, 0px)); z-index:28; flex-direction:column; align-items:stretch; background:#E9DCC3; border:3px solid #7A5635; border-radius:22px; padding:12px; gap:10px; }
-    #love.open{ display:flex; }
-    #love #planBtn{ display:none; }
-    #love button, #love #theirMood{ min-height:52px; font-size:1rem; text-align:center; }
-    #love #moodList{ width:auto; } #love #moodList button{ font-size:1.7rem; min-height:58px; } #moodList small{ font-size:.7rem; }
-    .label{ padding:14px 18px; }
-    .label .tag{ font-size:1.35rem; padding:8px 16px; }
-    .label .sub{ font-size:.85rem; }
-    .label .pres.show{ font-size:.75rem; }
-    .hint{ display:none; }
-    .zoom-controls{ bottom:calc(96px + env(safe-area-inset-bottom, 0px)); }
-    .zoom-controls button{ width:48px; height:48px; font-size:1.4rem; }
-    .me-pill{ min-height:44px; padding:8px 16px; font-size:.95rem; border-radius:22px; }
-    .snd-btn{ min-width:46px; min-height:46px; font-size:1.2rem; border-radius:23px; }
-    .day-btn{ margin-top:14px; }
-    body.playing #now{ bottom:calc(88px + env(safe-area-inset-bottom, 0px)); }
-  }
   @media (pointer:coarse){ .zoom-controls{ display:none; } }
-  .wide-phone #dock{ display:grid; grid-template-columns:repeat(6,1fr); position:fixed; left:8px; right:8px; bottom:8px; z-index:27; background:#FFF6E3; border:3px solid #7A5635; border-radius:22px; padding:6px 4px; zoom:var(--k); }
-  .wide-phone #dock button{ min-height:58px; background:none; border:none; color:#4a3522; font:700 .75rem 'Nunito',sans-serif; }
-  .wide-phone #dock span{ display:block; font-size:1.6rem; }
-  .wide-phone #love{ display:none; zoom:var(--k); bottom:92px; flex-direction:column; }
-  .wide-phone #love.open{ display:flex; }
-  .wide-phone #love button{ min-height:52px; font-size:1rem; }
-  .wide-phone .me-pill, .wide-phone .snd-btn{ zoom:var(--k); }
-  .wide-phone .hint{ display:none; }
+  .phone #dock{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); position:fixed; left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom, 0px)); z-index:27; background:#FFF6E3; border:3px solid #7A5635; border-radius:24px; padding:6px; box-shadow:0 4px 0 #7A5635; }
+  .phone #dock button{ position:relative; display:flex; flex-direction:column; align-items:center; gap:3px; padding:7px 0; background:none; border:none; border-radius:16px; color:#5a3f27; font:700 .7rem 'Nunito',sans-serif; cursor:pointer; }
+  .phone #dock button:active{ background:#F5C45E; }
+  .phone #dock svg{ width:27px; height:27px; fill:#FBE3B8; stroke:#7A5635; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .phone #dock [data-k=us] svg{ fill:#F4B6B0; }
+  .phone #dock .dot::after{ content:''; position:absolute; top:3px; right:10px; width:9px; height:9px; border-radius:50%; background:#E0574A; border:2px solid #FFF6E3; }
+  .phone #love, .phone body.playing #love{ display:none; }
+  .phone #love.open{ display:grid; grid-template-columns:1fr 1fr; gap:12px; position:fixed; left:8px; right:8px; bottom:calc(96px + env(safe-area-inset-bottom, 0px)); z-index:28; background:#FFF6E3; border:3px solid #7A5635; border-radius:26px; padding:16px; box-shadow:0 4px 0 #7A5635; }
+  .phone #love::before{ content:'just us ♡'; order:-3; grid-column:1/-1; text-align:center; font:700 1.5rem 'Caveat',cursive; color:#5a3f27; }
+  .phone #love #theirMood{ order:-2; grid-column:1/-1; background:#E9DCC3; border:none; box-shadow:none; border-radius:14px; text-align:center; padding:10px; }
+  .phone #love > button{ min-height:56px; border-radius:18px; background:#FFFDF8; font-size:.9rem; }
+  .phone #love #missBtn{ background:#F9D5D0; }
+  .phone #love #planBtn{ display:none; }
+  .phone #love #moodList{ grid-column:1/-1; width:auto; order:2; }
+  .phone #love #moodList[hidden], .phone #love #theirMood[hidden]{ display:none; }
+  .phone #love #moodList button{ font-size:1.6rem; }
+  .phone .hint{ display:none; }
+  .phone .me-pill{ min-height:42px; padding:6px 14px; font-size:.9rem; border-radius:21px; }
+  .phone .snd-btn{ min-width:42px; min-height:42px; border-radius:21px; }
+  .phone .day-btn{ margin-top:12px; }
+  .phone .label .tag{ font-size:1.1rem; padding:6px 14px; }
+  .phone body.playing #now, body.playing #now{ max-width:calc(100vw - 12px); }
+  @media (max-width:700px){ body.playing #now{ bottom:calc(92px + env(safe-area-inset-bottom, 0px)); } }
+  /* "desktop site" mode: same phone layout, scaled up */
+  .wide-phone #dock, .wide-phone #love.open, .wide-phone .me-pill, .wide-phone .snd-btn, .wide-phone .modal{ zoom:var(--k); }
+  .wide-phone .modal-back{ align-items:flex-end; padding:0; }
+  .wide-phone .modal{ width:400px !important; max-width:400px !important; height:calc(92vh / var(--k)) !important; max-height:none; resize:none; border-radius:24px 24px 0 0; }
+  .wide-phone .modal.cafe{ container-type:inline-size; }
+  .wide-phone .album .book{ display:block; }
+  .wide-phone .album .book .m-tabs{ display:flex; }
+  .wide-phone .album .book .m-panel{ display:none; padding:0; border:none; }
+  .wide-phone .album .book .m-panel.active{ display:block; }
+  .wide-phone .album .book .page-title{ display:none; }
+  .wide-phone .album .photo-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .wide-phone .cafe .menu{ grid-template-columns:1fr; }
 </style>
 </head>
 <body>
@@ -2352,6 +2361,10 @@ function toEmbed(u){
     Sound.duck(false);
     markPlaying();
   }
+  // Spotify only starts by itself through its own player API, so load it early
+  let spotifyApi = null;
+  window.onSpotifyIframeApiReady = api => { spotifyApi = api; };
+  document.head.append(Object.assign(document.createElement('script'), { src:'https://open.spotify.com/embed/iframe-api/v1', async:true }));
   function playSong(song, em){
     playingId = songId(song);
     yt = { t:0, d:0, state:-1, ok:false };
@@ -2361,7 +2374,18 @@ function toEmbed(u){
     document.getElementById('now').hidden = false;
     document.body.classList.add('playing');
     const frame = ytFrame();
-    if(frame) frame.addEventListener('load', () => frame.contentWindow.postMessage(JSON.stringify({ event:'listening', id:1 }), 'https://www.youtube.com'));
+    if(frame) frame.addEventListener('load', () => {
+      frame.contentWindow.postMessage(JSON.stringify({ event:'listening', id:1 }), 'https://www.youtube.com');
+      ytSend('playVideo');
+    });
+    const sp = em.src.match(/open\.spotify\.com\/embed\/(\w+)\/(\w+)/);
+    if(sp && spotifyApi){
+      const slot = document.createElement('div');
+      document.getElementById('nowBox').replaceChildren(slot);
+      spotifyApi.createController(slot, { uri:`spotify:${sp[1]}:${sp[2]}`, height:152 }, c => {
+        c.addListener('ready', () => c.play());
+      });
+    }
     Sound.duck(true);
     markPlaying();
   }
@@ -2453,31 +2477,31 @@ function toEmbed(u){
 
   // ================= PLANNER: shared calendar + saved links =================
   async function openPlanner(){
-    const CATS = [['video','🎬'],['resep','🍳'],['barang','🛍️'],['lain','📌']];
-    shell({ id:'planner', title:'Our Planner', tag:'kalender & link' }, `
+    const CATS = [['video','🎬'],['resep','🍳','recipe'],['barang','🛍️','shop'],['lain','📌','other']];
+    shell({ id:'planner', title:'Our Planner', tag:'calendar & links' }, `
       <div class="m-tabs">
-        <button class="m-tab active" data-t="cal">📅 kalender</button>
-        <button class="m-tab" data-t="links">🔗 simpan link</button>
+        <button class="m-tab active" data-t="cal">📅 calendar</button>
+        <button class="m-tab" data-t="links">🔗 saved links</button>
       </div>
       <div class="m-panel active" data-p="cal">
         <div class="month"><button id="mPrev" aria-label="previous month">◀</button><b id="mName"></b><button id="mNext" aria-label="next month">▶</button></div>
         <div class="days" id="days"></div>
         <div class="p-form">
-          <input type="text" id="evTitle" maxlength="60" placeholder="ada apa? misal: ketemuan">
-          <div class="pair"><input type="date" id="evDate" value="${isoToday()}" aria-label="tanggal"><input type="time" id="evTime" aria-label="jam"></div>
-          <label><input type="checkbox" id="evYearly"> ulang tiap tahun (anniversary, ulang tahun)</label>
-          <button class="m-btn" id="evAdd">+ tambah jadwal</button> <span class="saved-note" id="evNote"></span>
+          <input type="text" id="evTitle" maxlength="60" placeholder="what's happening? e.g. date night">
+          <div class="pair"><input type="date" id="evDate" value="${isoToday()}" aria-label="date"><input type="time" id="evTime" aria-label="time"></div>
+          <label><input type="checkbox" id="evYearly"> repeat every year (anniversary, birthday)</label>
+          <button class="m-btn" id="evAdd">+ add event</button> <span class="saved-note" id="evNote"></span>
         </div>
         <div id="events"></div>
       </div>
       <div class="m-panel" data-p="links">
         <div class="p-form">
-          <input type="url" id="lkUrl" placeholder="tempel link di sini">
-          <input type="text" id="lkTitle" maxlength="80" placeholder="ini apa? (opsional)">
-          <div class="pair"><select id="lkCat">${CATS.map(c => `<option value="${c[0]}">${c[1]} ${c[0]}</option>`).join('')}</select><button class="m-btn" id="lkAdd">simpan</button></div>
+          <input type="url" id="lkUrl" placeholder="paste a link here">
+          <input type="text" id="lkTitle" maxlength="80" placeholder="what is it? (optional)">
+          <div class="pair"><select id="lkCat">${CATS.map(c => `<option value="${c[0]}">${c[1]} ${c[2] || c[0]}</option>`).join('')}</select><button class="m-btn" id="lkAdd">save</button></div>
           <span class="saved-note" id="lkNote"></span>
         </div>
-        <div class="chips">${['semua', ...CATS.map(c => c[0])].map((c,i) => `<button class="m-btn ${i?'':'on'}" data-c="${c}">${c}</button>`).join('')}</div>
+        <div class="chips">${[['all'], ...CATS].map((c,i) => `<button class="m-btn ${i?'':'on'}" data-c="${c[0]}">${c[2] || c[0]}</button>`).join('')}</div>
         <div id="links"></div>
       </div>`);
     bindTabs();
@@ -2486,7 +2510,7 @@ function toEmbed(u){
     let events = await loadShared('events', []), links = await loadShared('links', []);
     if(!Array.isArray(events)) events = [];
     if(!Array.isArray(links)) links = [];
-    let month = new Date(), cat = 'semua';
+    let month = new Date(), cat = 'all';
     const iso = (y,m,d) => `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const falls = (ev, day) => ev.date === day || (ev.yearly && day > ev.date && day.slice(5) === ev.date.slice(5));
     function nextDate(ev){
@@ -2497,8 +2521,8 @@ function toEmbed(u){
     }
     function renderCal(){
       const y = month.getFullYear(), m = month.getMonth();
-      $('#mName').textContent = month.toLocaleDateString('id-ID', { month:'long', year:'numeric' });
-      let cells = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map(d => `<small>${d}</small>`).join('') + '<i></i>'.repeat(new Date(y,m,1).getDay());
+      $('#mName').textContent = month.toLocaleDateString('en-US', { month:'long', year:'numeric' });
+      let cells = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => `<small>${d}</small>`).join('') + '<i></i>'.repeat(new Date(y,m,1).getDay());
       for(let d = 1; d <= new Date(y,m+1,0).getDate(); d++){
         const day = iso(y,m,d), has = events.some(e => falls(e, day));
         cells += `<button class="day ${day===isoToday()?'today':''} ${has?'has':''}" data-d="${day}">${d}</button>`;
@@ -2508,19 +2532,19 @@ function toEmbed(u){
       const coming = events.map((e,i) => ({ e, i, on:nextDate(e) })).filter(x => x.on >= isoToday()).sort((a,b) => (a.on + (a.e.time||'')).localeCompare(b.on + (b.e.time||'')));
       $('#events').innerHTML = coming.map(({e,i,on}) => {
         const n = daysBetween(isoToday(), on);
-        return `<div class="row"><span class="when">${n === 0 ? 'hari ini' : n === 1 ? 'besok' : n + ' hari lagi'}</span>
-          <span class="what"><b>${escapeHtml(e.title)}</b><small>${escapeHtml([fmt(on), e.time, e.by].filter(Boolean).join(' · '))}${e.yearly ? ' · tiap tahun' : ''}</small></span>
+        return `<div class="row"><span class="when">${n === 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days'}</span>
+          <span class="what"><b>${escapeHtml(e.title)}</b><small>${escapeHtml([fmt(on), e.time, e.by].filter(Boolean).join(' · '))}${e.yearly ? ' · yearly' : ''}</small></span>
           <button class="rm" data-i="${i}">✕</button></div>`;
-      }).join('') || '<div class="empty-mini">belum ada jadwal</div>';
+      }).join('') || '<div class="empty-mini">no events yet</div>';
       modal.querySelectorAll('#events .rm').forEach(b => armDelete(b, async () => {
         events.splice(Number(b.dataset.i), 1); renderCal(); await saveShared('events', events);
       }));
     }
     function renderLinks(){
-      $('#links').innerHTML = links.map((l,i) => ({l,i})).filter(x => cat === 'semua' || x.l.cat === cat).map(({l,i}) =>
+      $('#links').innerHTML = links.map((l,i) => ({l,i})).filter(x => cat === 'all' || x.l.cat === cat).map(({l,i}) =>
         `<div class="row"><span class="when">${(CATS.find(c => c[0] === l.cat) || CATS[3])[1]}</span>
           <a class="what" href="${escapeHtml(/^https?:\/\//i.test(l.url) ? l.url : '#')}" target="_blank" rel="noopener"><b>${escapeHtml(l.title)}</b><small>${escapeHtml(l.by)} · ${escapeHtml(fmt(l.at))}</small></a>
-          <button class="rm" data-i="${i}">✕</button></div>`).join('') || '<div class="empty-mini">belum ada link</div>';
+          <button class="rm" data-i="${i}">✕</button></div>`).join('') || '<div class="empty-mini">no links yet</div>';
       modal.querySelectorAll('#links .rm').forEach(b => armDelete(b, async () => {
         links.splice(Number(b.dataset.i), 1); renderLinks(); await saveShared('links', links);
       }));
@@ -2535,20 +2559,20 @@ function toEmbed(u){
     }));
     $('#evAdd').addEventListener('click', async () => {
       const title = $('#evTitle').value.trim(), date = $('#evDate').value;
-      if(!title || !date){ $('#evNote').textContent = 'isi nama dan tanggal'; return; }
+      if(!title || !date){ $('#evNote').textContent = 'add a name and a date'; return; }
       events.push({ title, date, time:$('#evTime').value, yearly:$('#evYearly').checked, by:me, at:Date.now() });
-      if(!await saveShared('events', events)){ events.pop(); $('#evNote').textContent = 'gagal simpan, coba lagi'; return; }
+      if(!await saveShared('events', events)){ events.pop(); $('#evNote').textContent = "couldn't save, try again"; return; }
       $('#evTitle').value = ''; $('#evTime').value = ''; $('#evYearly').checked = false; $('#evNote').textContent = '';
       month = new Date(date + 'T00:00:00'); renderCal();
     });
     $('#lkAdd').addEventListener('click', async () => {
       let url = $('#lkUrl').value.trim();
-      if(!url){ $('#lkNote').textContent = 'tempel link dulu'; return; }
+      if(!url){ $('#lkNote').textContent = 'paste a link first'; return; }
       if(!/^https?:\/\//i.test(url)) url = 'https://' + url;
       let title = $('#lkTitle').value.trim();
-      if(!title){ try{ title = new URL(url).hostname.replace(/^www\./, ''); }catch(e){ $('#lkNote').textContent = 'link tidak valid'; return; } }
+      if(!title){ try{ title = new URL(url).hostname.replace(/^www\./, ''); }catch(e){ $('#lkNote').textContent = "that link doesn't look right"; return; } }
       links.unshift({ url, title, cat:$('#lkCat').value, by:me, at:isoToday() });
-      if(!await saveShared('links', links)){ links.shift(); $('#lkNote').textContent = 'gagal simpan, coba lagi'; return; }
+      if(!await saveShared('links', links)){ links.shift(); $('#lkNote').textContent = "couldn't save, try again"; return; }
       $('#lkUrl').value = ''; $('#lkTitle').value = ''; $('#lkNote').textContent = '';
       renderLinks();
     });
@@ -2591,12 +2615,12 @@ function toEmbed(u){
     await saveShared('presence', latest);
   }
   // ================= MOOD + MISS YOU =================
-  const MOODS = [['🥰','lagi sayang'],['😊','senang'],['🥺','butuh dipeluk'],['😴','capek'],['😢','sedih'],['😤','kesal'],['🍜','lapar'],['📞','mau ditelepon']];
+  const MOODS = [['🥰','loving'],['😊','happy'],['🥺','need a hug'],['😴','tired'],['😢','sad'],['😤','grumpy'],['🍜','hungry'],['📞','call me']];
   const love = document.createElement('div');
   love.id = 'love';
-  love.innerHTML = `<button id="missBtn">💗 kangen kamu</button><button id="moodBtn">🙂 mood</button>
+  love.innerHTML = `<button id="missBtn">💗 miss you</button><button id="moodBtn">🙂 mood</button>
     <div id="moodList" hidden>${MOODS.map((m,i) => `<button data-i="${i}">${m[0]}<small>${m[1]}</small></button>`).join('')}</div>
-    <div id="theirMood" hidden></div><button id="planBtn">📅 planner</button><button id="backupBtn">⬇ backup</button><button id="introBtn">🎬 putar intro</button>`;
+    <div id="theirMood" hidden></div><button id="planBtn">📅 planner</button><button id="backupBtn">⬇ backup</button><button id="introBtn">🎬 replay intro</button>`;
   const missPop = document.createElement('button');
   missPop.id = 'missPop'; missPop.hidden = true;
   document.body.append(love, missPop);
@@ -2608,6 +2632,7 @@ function toEmbed(u){
   function fitPhone(){
     const wide = matchMedia('(pointer:coarse)').matches && innerWidth > 700 && innerHeight > innerWidth * 1.6;
     document.documentElement.classList.toggle('wide-phone', wide);
+    document.documentElement.classList.toggle('phone', wide || innerWidth <= 700);
     document.documentElement.style.setProperty('--k', wide ? innerWidth / 400 : 1);
   }
   fitPhone(); addEventListener('resize', fitPhone);
@@ -2625,7 +2650,7 @@ function toEmbed(u){
     let seen = 0; try{ seen = Number(localStorage.getItem('oi-seen-' + me)) || 0; }catch(e){}
     theirMissAt = miss ? miss.at : 0;
     missPop.hidden = !(theirMissAt > seen);
-    if(!missPop.hidden) missPop.innerHTML = `<span>💗</span>${escapeHtml(who)} kangen kamu<small>tap to close</small>`;
+    if(!missPop.hidden) missPop.innerHTML = `<span>💗</span>${escapeHtml(who)} misses you<small>tap to close</small>`;
   }
   missPop.addEventListener('click', () => {
     try{ localStorage.setItem('oi-seen-' + me, theirMissAt); }catch(e){}
@@ -2635,8 +2660,8 @@ function toEmbed(u){
     const btn = e.currentTarget;
     btn.disabled = true;
     const ok = await saveShared('miss-' + me, { at: Date.now() });
-    btn.textContent = ok ? 'terkirim ♡' : 'gagal, coba lagi';
-    setTimeout(() => { btn.textContent = '💗 kangen kamu'; btn.disabled = false; }, 2500);
+    btn.textContent = ok ? 'sent ♡' : 'failed, try again';
+    setTimeout(() => { btn.textContent = '💗 miss you'; btn.disabled = false; }, 2500);
   });
   $love('#moodBtn').addEventListener('click', () => { $love('#moodList').hidden = !$love('#moodList').hidden; });
   love.querySelectorAll('#moodList button').forEach(b => b.addEventListener('click', async () => {
@@ -2646,10 +2671,17 @@ function toEmbed(u){
   }));
 
   // ---- big bottom menu for phones ----
+  const ICONS = {
+    photos:'<rect x="3" y="6" width="18" height="14" rx="4"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2.5h5L16 6"/>',
+    bucket:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.2 6-5.5-3-5.5 3 1.2-6L3.2 9.4l6.1-.8z"/>',
+    songs:'<circle cx="7" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M10 18V5l10-2v13"/>',
+    countdown:'<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M4 8l8 6 8-6"/>',
+    planner:'<rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    us:'<path d="M12 20C5 15 3 11.500 3 8.500 3 6 5 4 7.500 4c2 0 3.500 1 4.500 3 1-2 2.500-3 4.500-3C19 4 21 6 21 8.500c0 3-2 6.500-9 11.500z"/>' };
   const dock = document.createElement('nav');
   dock.id = 'dock';
-  dock.innerHTML = [['photos','📷','foto'],['bucket','⭐','list'],['songs','🎵','musik'],['countdown','💌','surat'],['planner','📅','planner'],['us','💗','kita']]
-    .map(([k,icon,name]) => `<button data-k="${k}"><span>${icon}</span>${name}</button>`).join('');
+  dock.innerHTML = [['photos','photos'],['bucket','list'],['songs','music'],['countdown','letters'],['planner','planner'],['us','us']]
+    .map(([k,name]) => `<button data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${name}</button>`).join('');
   document.body.append(dock);
   dock.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.k;
