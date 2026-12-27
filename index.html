@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Our Island">
+<meta name="theme-color" content="#4b3f6b">
 <title>our memory island</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -495,6 +500,37 @@
   #nowFold{ background:none; border:none; font-size:1.2rem; cursor:pointer; color:inherit; padding:4px 8px; }
   .now.min #nowBox{ height:0; overflow:hidden; }
   .mail .voice{ margin:10px 0 14px; } .mail audio{ display:block; width:100%; margin:10px 0; } .mail audio[hidden]{ display:none; }
+  #nowSize{ position:absolute; right:0; bottom:-2px; width:28px; height:24px; text-align:right; padding-right:3px; cursor:nwse-resize; touch-action:none; user-select:none; opacity:.6; }
+  .now{ padding-bottom:22px !important; }
+  .now.min #nowSize{ display:none; }
+  body #now#now#now.sized iframe{ height:var(--vh) !important; }
+  #gate{ position:fixed; inset:0; z-index:400; display:flex; align-items:center; justify-content:center; background:#4b3f6b; }
+  #gate>div{ width:min(300px,86vw); background:#FFF6E3; color:#4a3522; border:4px solid #7A5635; border-radius:26px; padding:22px; text-align:center; font-family:'Nunito',sans-serif; }
+  #gate input{ width:100%; box-sizing:border-box; margin-bottom:10px; padding:10px; border:2px solid #d8c7a6; border-radius:14px; font-size:1rem; }
+  .label.mail-new .tag::after{ content:' 💌'; }
+  /* ---- planner ---- */
+  .planner .month{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .planner .month button{ width:36px; height:36px; border-radius:50%; border:2px solid #7A5635; background:#C9E4B4; cursor:pointer; }
+  .planner .days{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; text-align:center; background:#E9DCC3; border-radius:16px; padding:10px; margin-bottom:16px; }
+  .planner .day{ position:relative; min-height:36px; border:1.5px solid #d8c7a6; border-radius:10px; background:#FFFDF8; color:#4a3522; cursor:pointer; }
+  .planner .day.today{ border:2.5px solid #7A5635; font-weight:700; }
+  .planner .day.has{ background:#F5C45E; }
+  .planner .pair{ display:flex; gap:8px; margin-bottom:8px; } .planner .pair>*{ flex:1; min-width:0; }
+  .planner .p-form input:not([type=checkbox]), .planner select{ border:2px solid #d8c7a6; border-radius:12px; padding:8px; margin-bottom:8px; background:#FFF8EA; }
+  .planner .p-form input[type=checkbox]{ width:auto; min-height:0; }
+  .planner .chips{ display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; } .planner .chips .m-btn{ background:#FFFDF8; } .planner .chips .on{ background:#F5C45E; }
+  .planner .row{ display:flex; align-items:center; gap:10px; background:#FFFDF8; border:2px solid #7A5635; border-radius:14px; padding:10px; margin-top:10px; }
+  .planner .row .when{ flex:none; min-width:62px; font-size:.75rem; font-weight:700; text-align:center; }
+  .planner .what{ flex:1; min-width:0; overflow-wrap:anywhere; color:inherit; text-decoration:none; } .planner .what b, .planner .what small{ display:block; }
+  /* ---- resizable music window (computer) ---- */
+  @media (min-width:701px) and (pointer:fine){
+    .modal.cafe{ width:min(880px,100%); flex:none; resize:both; overflow:auto; max-width:97vw; max-height:95vh; min-width:360px; min-height:320px; container-type:inline-size; }
+    .cafe .turntable{ max-width:460px; }
+  }
+  @container (max-width:620px){
+    .cafe .deck{ grid-template-columns:1fr; } .cafe .side{ padding:0; }
+    .cafe .side.right{ padding:18px 0 0; margin-top:16px; border-left:none; border-top:2px dashed #b7a488; }
+  }
 </style>
 </head>
 <body>
@@ -526,6 +562,7 @@
 <div class="now" id="now" hidden>
   <div class="now-bar"><button id="nowFold" aria-label="fold the player" aria-expanded="true">▾</button><span id="nowTitle"></span><button class="m-btn" id="nowStop">■ stop</button></div>
   <div id="nowBox"></div>
+  <div id="nowSize" title="drag to resize">◢</div>
 </div>
 
 <div id="mist"></div>
@@ -737,37 +774,123 @@ function duck(on){
   })();
 
   // ================= STORAGE =================
-  // Hosting outside Claude? Paste a Firebase Realtime Database URL here so you both share data
-  // across devices, e.g. 'https://your-project-default-rtdb.firebaseio.com' (no trailing slash).
-  // Empty = uses Claude's shared storage if available, otherwise this-device-only localStorage.
+  // Fill in FIREBASE_URL to share everything between two phones.
 const FIREBASE_URL = 'https://memory-island-89fc6-default-rtdb.asia-southeast1.firebasedatabase.app/island/YOUR-SECRET';
+  const STORE = 'oi-';
+
+  const db = (path, opts) => fetch(`${FIREBASE_URL}/${path}.json`, opts);
+  const copy = v => v === undefined ? v : JSON.parse(JSON.stringify(v));
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const cache = {};                 // key -> { ver, data }: only download what changed
+  const seenBy = new WeakMap();     // what each loaded list looked like, so two people can't overwrite each other
+  const idOf = x => x && x.id ? x.id : JSON.stringify(x && typeof x === 'object'
+    ? [x.title, x.text, x.name, x.src && x.src.slice(-60), x.by, x.at, x.date, x.openAt, x.link] : x);
+
+  // mine = what I want to save, base = what I had before my change, theirs = what the database has now
+  function merge(base, mine, theirs){
+    if(Array.isArray(mine)){
+      const t = new Map((Array.isArray(theirs) ? theirs : []).filter(Boolean).map(x => [idOf(x), x]));
+      const b = new Map((base || []).map(x => [idOf(x), x]));
+      const m = new Set(mine.map(idOf));
+      const out = [];
+      mine.forEach(x => {
+        const k = idOf(x);
+        if(b.has(k) && !t.has(k)) return;                        // the other person deleted it
+        out.push(t.has(k) && same(x, b.get(k)) ? t.get(k) : x);  // untouched by me: keep their version
+      });
+      t.forEach((x, k) => { if(!m.has(k) && !b.has(k)) out.push(x); });   // they added it
+      return out;
+    }
+    return mine;
+  }
 
   async function loadShared(key, fallback){
+    let data = fallback;
     try{
       if(FIREBASE_URL){
-        const r = await fetch(`${FIREBASE_URL}/${key}.json`);
-        const v = await r.json();
-        return v === null ? fallback : v;
+        const vr = await db('ver/' + key);
+        if(!vr.ok) return fallback;
+        const ver = await vr.json();
+        if(!cache[key] || cache[key].ver !== ver){
+          const r = await db(key);
+          if(!r.ok) return fallback;
+          cache[key] = { ver, data: await r.json() };
+        }
+        data = cache[key].data === null ? fallback : copy(cache[key].data);
+      } else if(window.storage){
+        const r = await window.storage.get(STORE + key, true);
+        data = r ? JSON.parse(r.value) : fallback;
+      } else {
+        const raw = localStorage.getItem(STORE + key);
+        data = raw ? JSON.parse(raw) : fallback;
       }
-      if(window.storage){
-        const r = await window.storage.get(key, true);
-        return r ? JSON.parse(r.value) : fallback;
-      }
-      const raw = localStorage.getItem('oi-' + key);
-      return raw ? JSON.parse(raw) : fallback;
     }catch(e){ return fallback; }
+    if(Array.isArray(data)) seenBy.set(data, copy(data));
+    return data;
   }
+
   let saveError = '';
-  async function saveShared(key, value){
+  const queue = {};                 // one save at a time per list
+  function saveShared(key, value){
+    const run = () => writeShared(key, value);
+    return queue[key] = (queue[key] || Promise.resolve()).then(run, run);
+  }
+  async function writeShared(key, value){
+    saveError = '';
     try{
-      if(FIREBASE_URL){
-        const r = await fetch(`${FIREBASE_URL}/${key}.json`, { method:'PUT', body: JSON.stringify(value) });
-        saveError = r.ok ? '' : 'Firebase ' + r.status; return r.ok;
+      if(!FIREBASE_URL){
+        if(window.storage) await window.storage.set(STORE + key, JSON.stringify(value), true);
+        else localStorage.setItem(STORE + key, JSON.stringify(value));
+        return true;
       }
-      if(window.storage){ await window.storage.set(key, JSON.stringify(value), true); return true; }
-      localStorage.setItem('oi-' + key, JSON.stringify(value));
-      return true;
+      const mine = copy(value), base = Array.isArray(value) ? seenBy.get(value) : null;
+      for(let tries = 0; tries < 4; tries++){
+        let out = mine, tag = '';
+        if(Array.isArray(mine)){
+          const r = await db(key, { headers:{ 'X-Firebase-ETag':'true' } });
+          if(!r.ok){ saveError = 'Firebase ' + r.status; return false; }
+          tag = r.headers.get('ETag') || '';
+          out = merge(base, mine, await r.json());
+        }
+        const w = await db(key, { method:'PUT', body: JSON.stringify(out), headers: tag ? { 'if-match':tag } : {} });
+        if(w.status === 412) continue;      // someone saved in between: merge again
+        if(!w.ok){ saveError = 'Firebase ' + w.status; return false; }
+        if(Array.isArray(value)) seenBy.set(value, mine);
+        const ver = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+        delete cache[key];
+        await db('ver/' + key, { method:'PUT', body: JSON.stringify(ver) });
+        return true;
+      }
+      saveError = 'busy, try again';
+      return false;
     }catch(e){ saveError = e.name; return false; }
+  }
+
+  // ---- backup: one readable file with everything ----
+  async function downloadBackup(){
+    const keys = ['photos','bucket','songs','cafealbums','letters','events','links'];
+    const all = {};
+    for(const k of keys) all[k] = await loadShared(k, []);
+    const e = escapeHtml, list = k => Array.isArray(all[k]) ? all[k].filter(Boolean) : [];
+    const html = `<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>backup</title><style>body{font-family:sans-serif;max-width:700px;margin:auto;padding:16px}img{max-width:100%}p{white-space:pre-wrap}</style>
+<h1>Our backup, ${e(isoToday())}</h1><h2>Photos</h2>${list('photos').map(p => `<figure><img src="${e(p.src)}"><figcaption>${e(p.caption)} · ${e(p.by)} · ${e(p.date)}</figcaption></figure>`).join('')}
+<h2>Letters</h2>${list('letters').map(l => l.openAt > isoToday() ? `<h3>🔒 ${e(l.title)} (opens ${e(l.openAt)})</h3>` : `<h3>${e(l.title)} · from ${e(l.by)}</h3><p>${e(l.body)}</p>${l.photo ? `<img src="${e(l.photo)}">` : ''}${l.voice ? `<audio controls src="${e(l.voice)}"></audio>` : ''}`).join('')}
+<h2>Bucket list</h2><ul>${list('bucket').map(b => `<li>${b.done ? '★' : '☆'} ${e(b.text)}</li>`).join('')}</ul>
+<h2>Calendar</h2><ul>${list('events').map(v => `<li>${e(v.date)} ${e(v.time)} ${e(v.title)}</li>`).join('')}</ul>
+<h2>Links</h2><ul>${list('links').map(k => `<li>${e(k.title)}: ${e(k.url)}</li>`).join('')}</ul>
+<h2>Songs</h2><ul>${list('songs').map(s => `<li>${e(s.title)} ${e(s.artist)} ${e(s.link)}</li>`).join('')}</ul>
+<script type="application/octet-stream" id="raw">${btoa(unescape(encodeURIComponent(JSON.stringify(all))))}<\/script>`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([html], { type:'text/html' }));
+    a.download = `backup-${isoToday()}.html`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // ---- a 💌 on Station 3 when a letter is ready ----
+  function markMail(letters){
+    const label = document.querySelector('.label[data-st="countdown"]');
+    if(label) label.classList.toggle('mail-new', (Array.isArray(letters) ? letters : []).some(l => l && l.by !== me && !l.opened && l.openAt <= isoToday()));
   }
 
   // ================= STATIONS =================
@@ -1507,8 +1630,8 @@ setupSpinners(stationId, model);
   }
 
   async function refreshLiving(){
-    const [p, b, s] = await Promise.all([ loadShared('photos', []), loadShared('bucket', []), loadShared('songs', []) ]);
-    applyPhotos(p); applyLanterns(b); applyCups(s);
+    const [p, b, s, l] = await Promise.all([ loadShared('photos', []), loadShared('bucket', []), loadShared('songs', []), loadShared('letters', []) ]);
+    applyPhotos(p); applyLanterns(b); applyCups(s); markMail(l);
   }
 
   function updateLiving(t){
@@ -1607,6 +1730,7 @@ const s = new THREE.Mesh(new THREE.CircleGeometry(0.03,6), new THREE.MeshBasicMa
   STATIONS.forEach(st => {
     const el = document.createElement('div');
     el.className = 'label';
+    el.dataset.st = st.id;
     el.innerHTML = `<div class="tag">${st.tag}</div><div class="sub">"${st.title}"</div><div class="pres"></div>`;
     el.addEventListener('mouseenter', () => goToStation(st.id, false));
     el.addEventListener('click', () => visitStation(st.id));
@@ -2199,6 +2323,28 @@ function toEmbed(u){
     });
     bar.addEventListener('pointermove', e => { if(grab) moveTo(e.clientX - grab.x, e.clientY - grab.y); });
     ['pointerup','pointercancel'].forEach(n => bar.addEventListener(n, () => { grab = null; }));
+    const handle = document.getElementById('nowSize');
+    let size = null;
+    function setWidth(w){
+      const max = Math.min(640, innerWidth - 8, (innerHeight - 90) * 16 / 9);
+      const width = Math.max(220, Math.min(w, max));
+      box.style.width = width + 'px';
+      box.style.setProperty('--vh', Math.round((width - 24) * 9 / 16) + 'px');
+      box.classList.add('sized');
+    }
+    handle.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      const r = box.getBoundingClientRect();
+      moveTo(r.left, r.top);                // pin the top-left corner while resizing
+      size = { x: e.clientX, w: r.width };
+      handle.setPointerCapture(e.pointerId);
+    });
+    handle.addEventListener('pointermove', e => {
+      if(!size) return;
+      setWidth(size.w + e.clientX - size.x);
+      moveTo(parseFloat(box.style.left), parseFloat(box.style.top));
+    });
+    ['pointerup','pointercancel'].forEach(n => handle.addEventListener(n, () => { size = null; }));
     fold.addEventListener('click', () => {
       const min = box.classList.toggle('min');
       fold.textContent = min ? '▸' : '▾';
@@ -2215,7 +2361,8 @@ function toEmbed(u){
     const sw = st.id === 'photos' ? `<div class="sw" style="display:flex;gap:8px;margin:10px 0 4px">
         <button class="m-btn" data-sw="photos" style="${st.mode === 'bucket' ? 'opacity:.5' : ''}">📷 our photos</button>
         <button class="m-btn" data-sw="bucket" style="${st.mode === 'bucket' ? '' : 'opacity:.5'}">⭐ bucket list</button></div>` : '';
-    modal.classList.remove('album','journal','cafe','mail');
+    modal.classList.remove('album','journal','cafe','mail','planner');
+    modal.style.width = modal.style.height = '';
     modal.innerHTML = `<button class="close" id="mClose">✕</button><h2>${escapeHtml(st.title)}</h2><p class="sub">${escapeHtml(st.tag)}</p>${sw}${inner}`;
     modal.querySelectorAll('.sw [data-sw]').forEach(b => b.addEventListener('click', () => {
       if(b.dataset.sw === 'bucket') openBucket({ ...st, mode:'bucket', title:'Our Bucket List' });
@@ -2226,6 +2373,109 @@ function toEmbed(u){
     modal.querySelector('#mClose').addEventListener('click', closeModal);
   }
   modalBack.addEventListener('click', e => { if(e.target === modalBack) closeModal(); });
+
+  // ================= PLANNER: shared calendar + saved links =================
+  async function openPlanner(){
+    const CATS = [['video','🎬'],['resep','🍳'],['barang','🛍️'],['lain','📌']];
+    shell({ id:'planner', title:'Our Planner', tag:'kalender & link' }, `
+      <div class="m-tabs">
+        <button class="m-tab active" data-t="cal">📅 kalender</button>
+        <button class="m-tab" data-t="links">🔗 simpan link</button>
+      </div>
+      <div class="m-panel active" data-p="cal">
+        <div class="month"><button id="mPrev" aria-label="previous month">◀</button><b id="mName"></b><button id="mNext" aria-label="next month">▶</button></div>
+        <div class="days" id="days"></div>
+        <div class="p-form">
+          <input type="text" id="evTitle" maxlength="60" placeholder="ada apa? misal: ketemuan">
+          <div class="pair"><input type="date" id="evDate" value="${isoToday()}" aria-label="tanggal"><input type="time" id="evTime" aria-label="jam"></div>
+          <label><input type="checkbox" id="evYearly"> ulang tiap tahun (anniversary, ulang tahun)</label>
+          <button class="m-btn" id="evAdd">+ tambah jadwal</button> <span class="saved-note" id="evNote"></span>
+        </div>
+        <div id="events"></div>
+      </div>
+      <div class="m-panel" data-p="links">
+        <div class="p-form">
+          <input type="url" id="lkUrl" placeholder="tempel link di sini">
+          <input type="text" id="lkTitle" maxlength="80" placeholder="ini apa? (opsional)">
+          <div class="pair"><select id="lkCat">${CATS.map(c => `<option value="${c[0]}">${c[1]} ${c[0]}</option>`).join('')}</select><button class="m-btn" id="lkAdd">simpan</button></div>
+          <span class="saved-note" id="lkNote"></span>
+        </div>
+        <div class="chips">${['semua', ...CATS.map(c => c[0])].map((c,i) => `<button class="m-btn ${i?'':'on'}" data-c="${c}">${c}</button>`).join('')}</div>
+        <div id="links"></div>
+      </div>`);
+    bindTabs();
+    modal.classList.add('album','planner');
+    const $ = q => modal.querySelector(q);
+    let events = await loadShared('events', []), links = await loadShared('links', []);
+    if(!Array.isArray(events)) events = [];
+    if(!Array.isArray(links)) links = [];
+    let month = new Date(), cat = 'semua';
+    const iso = (y,m,d) => `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const falls = (ev, day) => ev.date === day || (ev.yearly && day > ev.date && day.slice(5) === ev.date.slice(5));
+    function nextDate(ev){
+      const today = isoToday();
+      if(!ev.yearly || ev.date >= today) return ev.date;
+      const y = Number(today.slice(0,4)), d = y + ev.date.slice(4);
+      return d >= today ? d : (y + 1) + ev.date.slice(4);
+    }
+    function renderCal(){
+      const y = month.getFullYear(), m = month.getMonth();
+      $('#mName').textContent = month.toLocaleDateString('id-ID', { month:'long', year:'numeric' });
+      let cells = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map(d => `<small>${d}</small>`).join('') + '<i></i>'.repeat(new Date(y,m,1).getDay());
+      for(let d = 1; d <= new Date(y,m+1,0).getDate(); d++){
+        const day = iso(y,m,d), has = events.some(e => falls(e, day));
+        cells += `<button class="day ${day===isoToday()?'today':''} ${has?'has':''}" data-d="${day}">${d}</button>`;
+      }
+      $('#days').innerHTML = cells;
+      modal.querySelectorAll('.day').forEach(b => b.addEventListener('click', () => { $('#evDate').value = b.dataset.d; $('#evTitle').focus(); }));
+      const coming = events.map((e,i) => ({ e, i, on:nextDate(e) })).filter(x => x.on >= isoToday()).sort((a,b) => (a.on + (a.e.time||'')).localeCompare(b.on + (b.e.time||'')));
+      $('#events').innerHTML = coming.map(({e,i,on}) => {
+        const n = daysBetween(isoToday(), on);
+        return `<div class="row"><span class="when">${n === 0 ? 'hari ini' : n === 1 ? 'besok' : n + ' hari lagi'}</span>
+          <span class="what"><b>${escapeHtml(e.title)}</b><small>${escapeHtml([fmt(on), e.time, e.by].filter(Boolean).join(' · '))}${e.yearly ? ' · tiap tahun' : ''}</small></span>
+          <button class="rm" data-i="${i}">✕</button></div>`;
+      }).join('') || '<div class="empty-mini">belum ada jadwal</div>';
+      modal.querySelectorAll('#events .rm').forEach(b => armDelete(b, async () => {
+        events.splice(Number(b.dataset.i), 1); renderCal(); await saveShared('events', events);
+      }));
+    }
+    function renderLinks(){
+      $('#links').innerHTML = links.map((l,i) => ({l,i})).filter(x => cat === 'semua' || x.l.cat === cat).map(({l,i}) =>
+        `<div class="row"><span class="when">${(CATS.find(c => c[0] === l.cat) || CATS[3])[1]}</span>
+          <a class="what" href="${escapeHtml(/^https?:\/\//i.test(l.url) ? l.url : '#')}" target="_blank" rel="noopener"><b>${escapeHtml(l.title)}</b><small>${escapeHtml(l.by)} · ${escapeHtml(fmt(l.at))}</small></a>
+          <button class="rm" data-i="${i}">✕</button></div>`).join('') || '<div class="empty-mini">belum ada link</div>';
+      modal.querySelectorAll('#links .rm').forEach(b => armDelete(b, async () => {
+        links.splice(Number(b.dataset.i), 1); renderLinks(); await saveShared('links', links);
+      }));
+    }
+    renderCal(); renderLinks();
+    $('#mPrev').addEventListener('click', () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1); renderCal(); });
+    $('#mNext').addEventListener('click', () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1); renderCal(); });
+    modal.querySelectorAll('.chips button').forEach(b => b.addEventListener('click', () => {
+      cat = b.dataset.c;
+      modal.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x === b));
+      renderLinks();
+    }));
+    $('#evAdd').addEventListener('click', async () => {
+      const title = $('#evTitle').value.trim(), date = $('#evDate').value;
+      if(!title || !date){ $('#evNote').textContent = 'isi nama dan tanggal'; return; }
+      events.push({ title, date, time:$('#evTime').value, yearly:$('#evYearly').checked, by:me, at:Date.now() });
+      if(!await saveShared('events', events)){ events.pop(); $('#evNote').textContent = 'gagal simpan, coba lagi'; return; }
+      $('#evTitle').value = ''; $('#evTime').value = ''; $('#evYearly').checked = false; $('#evNote').textContent = '';
+      month = new Date(date + 'T00:00:00'); renderCal();
+    });
+    $('#lkAdd').addEventListener('click', async () => {
+      let url = $('#lkUrl').value.trim();
+      if(!url){ $('#lkNote').textContent = 'tempel link dulu'; return; }
+      if(!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      let title = $('#lkTitle').value.trim();
+      if(!title){ try{ title = new URL(url).hostname.replace(/^www\./, ''); }catch(e){ $('#lkNote').textContent = 'link tidak valid'; return; } }
+      links.unshift({ url, title, cat:$('#lkCat').value, by:me, at:isoToday() });
+      if(!await saveShared('links', links)){ links.shift(); $('#lkNote').textContent = 'gagal simpan, coba lagi'; return; }
+      $('#lkUrl').value = ''; $('#lkTitle').value = ''; $('#lkNote').textContent = '';
+      renderLinks();
+    });
+  }
 
   function openStation(id){
     const st = STATIONS.find(s => s.id === id);
@@ -2269,11 +2519,13 @@ function toEmbed(u){
   love.id = 'love';
   love.innerHTML = `<button id="missBtn">💗 kangen kamu</button><button id="moodBtn">🙂 mood</button>
     <div id="moodList" hidden>${MOODS.map((m,i) => `<button data-i="${i}">${m[0]}<small>${m[1]}</small></button>`).join('')}</div>
-    <div id="theirMood" hidden></div>`;
+    <div id="theirMood" hidden></div><button id="planBtn">📅 planner</button><button id="backupBtn">⬇ backup</button>`;
   const missPop = document.createElement('button');
   missPop.id = 'missPop'; missPop.hidden = true;
   document.body.append(love, missPop);
   const $love = q => love.querySelector(q);
+  $love('#backupBtn').addEventListener('click', downloadBackup);
+  $love('#planBtn').addEventListener('click', openPlanner);
   const other = () => NAMES.find(n => n !== me);
   let theirMissAt = 0;
   async function loadLove(){
@@ -2661,7 +2913,8 @@ function toEmbed(u){
       list = album.id; render();
     });
     armDelete($('#albDel'), async () => {
-      albums = albums.filter(a => a.id !== list);
+      const at = albums.findIndex(a => a.id === list);
+      if(at >= 0) albums.splice(at, 1);
       list = 'all'; render();
       await saveShared('cafealbums', albums);   // the songs stay, they just have no album now
     });
@@ -2803,7 +3056,7 @@ function toEmbed(u){
           return;
         }
         read(l);
-        if(!l.opened && l.by !== me){ l.opened = true; render(); await saveShared(KEY, letters); }
+        if(!l.opened && l.by !== me){ l.opened = true; render(); markMail(letters); await saveShared(KEY, letters); }
       }));
       modal.querySelectorAll('.env .rm').forEach(b => armDelete(b, async () => {
         letters.splice(Number(b.dataset.i), 1); $('#reader').innerHTML = ''; render(); await saveShared(KEY, letters);
@@ -2890,7 +3143,7 @@ function toEmbed(u){
       startPresence();
     }
     // pick up whatever the other person added / where they went
-    setInterval(() => { refreshLiving(); loadPresence(); loadLove(); }, 20000);
+    setInterval(() => { if(document.hidden) return; refreshLiving(); loadPresence(); loadLove(); }, 20000);
     // keep the "2h ago" text fresh
     setInterval(renderPresenceLabels, 30000);
   }
