@@ -3043,16 +3043,16 @@ document.getElementById('nowOpen').href = song.link;
       modal.querySelectorAll('#wave i').forEach((bar,i,all) => bar.classList.toggle('ahead', i / all.length >= part));
     }
     onDeck = ended => { if(!modal.querySelector('.deck')) return; if(ended) skip(1); else sync(); };
+       const canPlay = s => { const em = toEmbed(s.link); return !!em && !em.src.includes('spotify.com'); };
     function play(song){
       if(!song) return;
       current = song;
-      const em = toEmbed(song.link);
-      if(em) playSong(song, em);
+      if(canPlay(song)) playSong(song, toEmbed(song.link));
       else { stopSong(); if(safeLink(song.link)) window.open(song.link, '_blank', 'noopener'); }
       sync();
     }
     function skip(step){
-      const q = inList(list).filter(s => toEmbed(s.link));
+      const q = inList(list).filter(canPlay);
       if(!q.length) return;
       const at = q.indexOf(current);
       if(shuffle && q.length > 1){
@@ -3096,7 +3096,7 @@ document.getElementById('nowOpen').href = song.link;
       list = 'all'; render();
       await saveShared('cafealbums', albums);   // the songs stay, they just have no album now
     });
-    $('#albPlay').addEventListener('click', () => { const q = inList(list); play(q.find(s => toEmbed(s.link)) || q[0]); });
+   $('#albPlay').addEventListener('click', () => { const q = inList(list); play(q.find(canPlay) || q[0]); });
 
     function render(){
       const tile = (id, name, cover, count) => `<button class="tile ${list===id?'on':''}" data-k="${id}"><span>${cover}</span><b>${escapeHtml(name)}</b><small>${count} song${count===1?'':'s'}</small></button>`;
