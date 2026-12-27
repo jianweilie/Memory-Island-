@@ -2165,12 +2165,12 @@ dom.addEventListener('wheel', e => {
 
   // [mulai, selesai, judul, teks kecil]
   const JCAPS = [
-    [0,   .15, 'Happy anniversary, tepan lop 🤍', 'I made you a little world. Scroll ↓'],
-    [.15, .30, 'Station 1 · Our Photos',     'masi ingat first date kita ?'],
+    [0,   .15, 'Happy anniversary, tepan lop 🤍', 'I made us a little world. Scroll ↓'],
+    [.15, .30, 'Station 1 · Our Photos',     'disini tu island buat foto & kenang kenangan kita boleh upload sini biar nanti kita bisa liat"'],
     [.30, .45, 'all aboard…',                ''],
-    [.45, .60, 'Station 2 · Our Songs Café', 'every song has a story'],
+    [.45, .60, 'Station 2 · Our Songs Café', 'lagu" bisa dari link yt / spotify tetapi yang spotify tetap refer ke appnya'],
     [.60, .75, 'next stop…',                 ''],
-    [.75, 1.01,'Station 3 · Our Letters',     'a letter is waiting for you']
+    [.75, 1.01,'Station 3 · Our Letters',     'surat buatmu 🤍']
   ];
 
   jEl.addEventListener('scroll', () => {
@@ -2899,7 +2899,7 @@ document.getElementById('nowOpen').href = song.link;
       <div id="list"><div class="empty-mini">loading…</div></div>
       <div class="p-form">
         ${whoPicker()}
-        <div class="add-row"><input type="text" id="txt" placeholder="visit taiwan together"><button class="m-btn" id="add">add</button></div>
+        <div class="add-row"><input type="text" id="txt" placeholder="pelihara anabul"><button class="m-btn" id="add">add</button></div>
       </div>`);
     bindWho();
     modal.classList.add('album','journal');
@@ -3325,6 +3325,56 @@ document.getElementById('nowOpen').href = song.link;
     // keep the "2h ago" text fresh
     setInterval(renderPresenceLabels, 30000);
   }
+  // ================= INTRO EXTRA: day counter + flying polaroids =================
+  const TOGETHER_SINCE = '2025-12-29';   // tanggal jadian, format 'YYYY-MM-DD'. Kosong = hitungan tidak muncul
+
+  (async function introExtra(){
+    const style = document.createElement('style');
+    style.textContent = `
+      #ix{ position:fixed; inset:0; z-index:31; pointer-events:none; overflow:hidden; font-family:'Nunito',sans-serif; color:#4a3522; }
+      #ixDays{ position:absolute; left:50%; top:calc(64px + env(safe-area-inset-top, 0px)); transform:translateX(-50%); background:#FFF6E3; border:3px solid #7A5635; border-radius:22px; box-shadow:0 5px 0 #7A5635; padding:8px 22px; text-align:center; white-space:nowrap; opacity:0; transition:opacity .5s; }
+      #ixDays b{ display:block; font:700 2.8rem 'Caveat',cursive; line-height:1; }
+      .ixPic{ position:absolute; width:min(38vw, 180px); margin:0; background:#FFFDF8; border:2px solid #7A5635; border-radius:8px; padding:7px 7px 4px; box-shadow:0 6px 14px rgba(0,0,0,.3); opacity:0; transform:translateY(60vh) rotate(0deg); transition:transform .8s cubic-bezier(.2,.8,.3,1.1), opacity .5s; }
+      .ixPic img{ display:block; width:100%; aspect-ratio:1; object-fit:cover; }
+      .ixPic figcaption{ min-height:1.4em; text-align:center; font:600 1rem 'Caveat',cursive; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+      .ixPic.in{ opacity:1; transform:translateY(0) rotate(var(--r)); }
+      .wide-phone #ixDays, .wide-phone .ixPic{ zoom:var(--k); }`;
+    document.head.append(style);
+    const layer = document.createElement('div');
+    layer.id = 'ix';
+    layer.innerHTML = '<div id="ixDays"><b>0</b>hari kita bareng 🤍</div>';
+    document.body.append(layer);
+
+    const card = layer.querySelector('#ixDays'), num = card.querySelector('b');
+    const days = TOGETHER_SINCE ? daysBetween(TOGETHER_SINCE, isoToday()) : 0;
+    let cards = [], began = 0;
+    loadShared('photos', []).then(list => {
+      const spots = [['6%','24%','-7deg'], ['54%','29%','6deg'], ['10%','49%','4deg'], ['52%','53%','-5deg']];
+      cards = (Array.isArray(list) ? list : []).slice(0, 4).map((p, i) => {
+        const f = document.createElement('figure');
+        f.className = 'ixPic';
+        f.style.left = spots[i][0]; f.style.top = spots[i][1]; f.style.setProperty('--r', spots[i][2]);
+        f.innerHTML = `<img src="${escapeHtml(p.src)}" alt=""><figcaption>${escapeHtml(p.caption || '')}</figcaption>`;
+        layer.append(f);
+        return f;
+      });
+    });
+
+    function frame(now){
+      if(!journey.active){ layer.remove(); style.remove(); return; }
+      const p = journey.p;
+      const showDays = days > 0 && p < 0.6;
+      card.style.opacity = showDays ? 1 : 0;
+      if(showDays && p > 0.02){                       // count up over 2.5 seconds
+        began = began || now;
+        const t = Math.min(1, (now - began) / 2500);
+        num.textContent = Math.round(days * (1 - Math.pow(1 - t, 3)));
+      }
+      cards.forEach((c, i) => c.classList.toggle('in', p > 0.16 + i * 0.07 && p < 0.6));
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })(); 
   init();
 })();
 </script>
