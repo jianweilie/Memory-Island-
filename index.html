@@ -15,6 +15,19 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 
 <style>
+    /* ---- intro: foto rapi ---- */
+  #ix .ixPic{ --w:min(13vw, 23vh, 210px); width:var(--w) !important; top:auto !important; bottom:150px !important; }
+  #ix .ixPic:nth-of-type(1){ left:calc(50% - var(--w) * 2 - 36px) !important; --r:-4deg !important; }
+  #ix .ixPic:nth-of-type(2){ left:calc(50% - var(--w) - 12px) !important; --r:3deg !important; }
+  #ix .ixPic:nth-of-type(3){ left:calc(50% + 12px) !important; --r:-3deg !important; }
+  #ix .ixPic:nth-of-type(4){ left:calc(50% + var(--w) + 36px) !important; --r:4deg !important; }
+  @media (max-width:700px){
+    #ix .ixPic{ --w:min(40vw, 23vh); bottom:auto !important; }
+    #ix .ixPic:nth-of-type(odd){ left:calc(50% - var(--w) - 8px) !important; }
+    #ix .ixPic:nth-of-type(even){ left:calc(50% + 8px) !important; }
+    #ix .ixPic:nth-of-type(-n+2){ top:22% !important; }
+    #ix .ixPic:nth-of-type(n+3){ top:calc(22% + var(--w) + 56px) !important; }
+  }
 #mist{ position:fixed; inset:-25%; z-index:28; pointer-events:none; will-change:transform,opacity;
   background:
     radial-gradient(38% 28% at 24% 30%, #fff 0, #ffffffe6 45%, transparent 75%),
@@ -3368,7 +3381,7 @@ document.getElementById('nowOpen').href = song.link;
         layer.append(f);
         return f;
       }).filter(Boolean);
-    });
+    });   
 
     function frame(now){
       if(!journey.active){ layer.remove(); style.remove(); return; }
