@@ -15,14 +15,15 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 
 <style>
-    /* ---- intro: foto rapi ---- */
+  /* ---- intro: foto rapi ---- */
   #ix .ixPic{ --w:min(13vw, 23vh, 210px); width:var(--w) !important; top:auto !important; bottom:150px !important; }
   #ix .ixPic:nth-of-type(1){ left:calc(50% - var(--w) * 2 - 36px) !important; --r:-4deg !important; }
   #ix .ixPic:nth-of-type(2){ left:calc(50% - var(--w) - 12px) !important; --r:3deg !important; }
   #ix .ixPic:nth-of-type(3){ left:calc(50% + 12px) !important; --r:-3deg !important; }
   #ix .ixPic:nth-of-type(4){ left:calc(50% + var(--w) + 36px) !important; --r:4deg !important; }
-  @media (max-width:700px){
-    #ix .ixPic{ --w:min(40vw, 23vh); bottom:auto !important; }
+  @media (orientation:portrait){
+    #ix .ixPic{ --w:min(40vw, 23vh); bottom:auto !important; zoom:1 !important; }
+    #ix .ixPic figcaption{ font-size:max(1rem, 3.5vw); }
     #ix .ixPic:nth-of-type(odd){ left:calc(50% - var(--w) - 8px) !important; }
     #ix .ixPic:nth-of-type(even){ left:calc(50% + 8px) !important; }
     #ix .ixPic:nth-of-type(-n+2){ top:22% !important; }
