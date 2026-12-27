@@ -605,6 +605,7 @@
   .wide-phone .album .book .page-title{ display:none; }
   .wide-phone .album .photo-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
   .wide-phone .cafe .menu{ grid-template-columns:1fr; }
+  body #now#now#now.sized.spotify iframe{ height:var(--sh) !important; }
 </style>
 </head>
 <body>
@@ -634,7 +635,7 @@
 </div>
 
 <div class="now" id="now" hidden>
-  <div class="now-bar"><button id="nowFold" aria-label="fold the player" aria-expanded="true">▾</button><span id="nowTitle"></span><button class="m-btn" id="nowStop">■ stop</button></div>
+  <div class="now-bar"><button id="nowFold" aria-label="fold the player" aria-expanded="true">▾</button><span id="nowTitle"></span><a class="m-btn" id="nowOpen" target="_blank" rel="noopener" style="text-decoration:none">open ↗</a><button class="m-btn" id="nowStop">■ stop</button></div>
   <div id="nowBox"></div>
   <div id="nowSize" title="drag to resize">◢</div>
 </div>
@@ -834,7 +835,7 @@ function duck(on){
       if(document.hidden) ctx.suspend(); else ctx.resume();
     });
 
-    // click sounds for every button in the page
+    // click sounds for every button in the page  
     document.addEventListener('click', e => {
       if(e.target.closest('#sndBtn')) return;
       const el = e.target.closest('.m-btn, .checkbox, .m-tab, .who button, .zoom-controls button, .me-pill, .polaroid, .vnav, .rm, .vx');
@@ -2401,6 +2402,10 @@ function toEmbed(u){
     yt = { t:0, d:0, state:-1, ok:false };
     const src = em.src.includes('youtube.com') ? em.src + '&enablejsapi=1' : em.src;
     document.getElementById('nowTitle').textContent = song.title;
+    const nowEl = document.getElementById('now');
+nowEl.classList.toggle('spotify', em.src.includes('spotify.com'));
+nowEl.style.setProperty('--sh', /\/(playlist|album)\//.test(em.src) ? '352px' : '152px');
+document.getElementById('nowOpen').href = song.link;
     document.getElementById('nowBox').innerHTML = `<iframe src="${escapeHtml(src)}" height="${Math.min(em.h, 170)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
     document.getElementById('now').hidden = false;
     document.body.classList.add('playing');
@@ -2430,7 +2435,7 @@ function toEmbed(u){
       box.style.right = box.style.bottom = 'auto';
     }
     bar.addEventListener('pointerdown', e => {
-      if(e.target.closest('button')) return;
+      if(e.target.closest('button, a')) return;
       const r = box.getBoundingClientRect();
       grab = { x: e.clientX - r.left, y: e.clientY - r.top };
       box.style.width = r.width + 'px';
