@@ -531,6 +531,31 @@
     .cafe .deck{ grid-template-columns:1fr; } .cafe .side{ padding:0; }
     .cafe .side.right{ padding:18px 0 0; margin-top:16px; border-left:none; border-top:2px dashed #b7a488; }
   }
+  /* ---- phone: bottom menu and bigger things to tap ---- */
+  #dock{ display:none; }
+  @media (max-width:700px){
+    #dock{ display:grid; grid-template-columns:repeat(6,1fr); gap:2px; position:fixed; left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom, 0px)); z-index:27; background:#FFF6E3; border:3px solid #7A5635; border-radius:22px; padding:6px 4px; }
+    #dock button{ position:relative; min-width:0; min-height:58px; background:none; border:none; border-radius:14px; padding:0; color:#4a3522; font:700 .75rem 'Nunito',sans-serif; cursor:pointer; }
+    #dock button:active{ background:#F5C45E; }
+    #dock span{ display:block; font-size:1.6rem; line-height:1.3; }
+    #dock .dot::after{ content:''; position:absolute; top:4px; right:8px; width:11px; height:11px; border-radius:50%; background:#E0574A; border:2px solid #FFF6E3; }
+    #love, body.playing #love{ display:none; left:8px; right:8px; bottom:calc(92px + env(safe-area-inset-bottom, 0px)); z-index:28; flex-direction:column; align-items:stretch; background:#E9DCC3; border:3px solid #7A5635; border-radius:22px; padding:12px; gap:10px; }
+    #love.open{ display:flex; }
+    #love #planBtn{ display:none; }
+    #love button, #love #theirMood{ min-height:52px; font-size:1rem; text-align:center; }
+    #love #moodList{ width:auto; } #love #moodList button{ font-size:1.7rem; min-height:58px; } #moodList small{ font-size:.7rem; }
+    .label{ padding:14px 18px; }
+    .label .tag{ font-size:1.35rem; padding:8px 16px; }
+    .label .sub{ font-size:.85rem; }
+    .label .pres.show{ font-size:.75rem; }
+    .hint{ display:none; }
+    .zoom-controls{ bottom:calc(96px + env(safe-area-inset-bottom, 0px)); }
+    .zoom-controls button{ width:48px; height:48px; font-size:1.4rem; }
+    .me-pill{ min-height:44px; padding:8px 16px; font-size:.95rem; border-radius:22px; }
+    .snd-btn{ min-width:46px; min-height:46px; font-size:1.2rem; border-radius:23px; }
+    .day-btn{ margin-top:14px; }
+    body.playing #now{ bottom:calc(88px + env(safe-area-inset-bottom, 0px)); }
+  }
 </style>
 </head>
 <body>
@@ -775,7 +800,8 @@ function duck(on){
 
   // ================= STORAGE =================
   // Fill in FIREBASE_URL to share everything between two phones.
-const FIREBASE_URL = 'https://memory-island-89fc6-default-rtdb.asia-southeast1.firebasedatabase.app/island/YOUR-SECRET';
+ const FIREBASE_URL = 'https://memory-island-89fc6-default-rtdb.asia-southeast1.firebasedatabase.app/island/YOUR-SECRET';
+
   const STORE = 'oi-';
 
   const db = (path, opts) => fetch(`${FIREBASE_URL}/${path}.json`, opts);
@@ -889,6 +915,8 @@ const FIREBASE_URL = 'https://memory-island-89fc6-default-rtdb.asia-southeast1.f
 
   // ---- a 💌 on Station 3 when a letter is ready ----
   function markMail(letters){
+    const mail = document.querySelector('#dock [data-k=countdown]');
+    if(mail) mail.classList.toggle('dot', (Array.isArray(letters) ? letters : []).some(l => l && l.by !== me && !l.opened && l.openAt <= isoToday()));
     const label = document.querySelector('.label[data-st="countdown"]');
     if(label) label.classList.toggle('mail-new', (Array.isArray(letters) ? letters : []).some(l => l && l.by !== me && !l.opened && l.openAt <= isoToday()));
   }
@@ -2534,6 +2562,7 @@ function toEmbed(u){
     if(who !== other()) return;
     const fresh = m => m && MOODS[m.i] && Date.now() - m.at < 86400000;   // a mood lasts one day
     $love('#theirMood').hidden = !fresh(mood);
+    dock.querySelector('[data-k=us]').classList.toggle('dot', !!fresh(mood));
     if(fresh(mood)) $love('#theirMood').textContent = `${who}: ${MOODS[mood.i][0]} ${MOODS[mood.i][1]}`;
     $love('#moodBtn').textContent = fresh(mine) ? `${MOODS[mine.i][0]} mood` : '🙂 mood';
     let seen = 0; try{ seen = Number(localStorage.getItem('oi-seen-' + me)) || 0; }catch(e){}
@@ -2557,6 +2586,21 @@ function toEmbed(u){
     $love('#moodList').hidden = true;
     const i = Number(b.dataset.i);
     if(await saveShared('mood-' + me, { i, at: Date.now() })) $love('#moodBtn').textContent = `${MOODS[i][0]} mood`;
+  }));
+
+  // ---- big bottom menu for phones ----
+  const dock = document.createElement('nav');
+  dock.id = 'dock';
+  dock.innerHTML = [['photos','📷','foto'],['bucket','⭐','list'],['songs','🎵','musik'],['countdown','💌','surat'],['planner','📅','planner'],['us','💗','kita']]
+    .map(([k,icon,name]) => `<button data-k="${k}"><span>${icon}</span>${name}</button>`).join('');
+  document.body.append(dock);
+  dock.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.k;
+    if(k === 'us'){ love.classList.toggle('open'); return; }
+    love.classList.remove('open');
+    if(k === 'planner') openPlanner();
+    else if(k === 'bucket') openBucket({ ...STATIONS.find(x => x.id === 'photos'), mode:'bucket', title:'Our Bucket List' });
+    else openStation(k);
   }));
 
   function refreshPill(){ mePill.textContent = 'you: ' + me + ' ⇄'; }
