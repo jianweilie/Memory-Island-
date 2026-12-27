@@ -3348,16 +3348,26 @@ document.getElementById('nowOpen').href = song.link;
     const card = layer.querySelector('#ixDays'), num = card.querySelector('b');
     const days = TOGETHER_SINCE ? daysBetween(TOGETHER_SINCE, isoToday()) : 0;
     let cards = [], began = 0;
+        // foto: nama file, atau '' = pakai foto terbaru dari gallery
+    // x = jarak dari kiri, y = jarak dari atas, r = kemiringan
+    const SPOTS = [
+      { file:'', x:'6%',  y:'24%', r:'-7deg' },
+      { file:'', x:'54%', y:'29%', r:'6deg'  },
+      { file:'', x:'10%', y:'49%', r:'4deg'  },
+      { file:'', x:'52%', y:'53%', r:'-5deg' }
+    ];
     loadShared('photos', []).then(list => {
-      const spots = [['6%','24%','-7deg'], ['54%','29%','6deg'], ['10%','49%','4deg'], ['52%','53%','-5deg']];
-      cards = (Array.isArray(list) ? list : []).slice(0, 4).map((p, i) => {
+      const newest = Array.isArray(list) ? list : [];
+      cards = SPOTS.map((s, i) => {
+        const src = s.file || (newest[i] && newest[i].src);
+        if(!src) return null;
         const f = document.createElement('figure');
         f.className = 'ixPic';
-        f.style.left = spots[i][0]; f.style.top = spots[i][1]; f.style.setProperty('--r', spots[i][2]);
-        f.innerHTML = `<img src="${escapeHtml(p.src)}" alt=""><figcaption>${escapeHtml(p.caption || '')}</figcaption>`;
+        f.style.left = s.x; f.style.top = s.y; f.style.setProperty('--r', s.r);
+        f.innerHTML = `<img src="${escapeHtml(src)}" alt=""><figcaption></figcaption>`;
         layer.append(f);
         return f;
-      });
+      }).filter(Boolean);
     });
 
     function frame(now){
